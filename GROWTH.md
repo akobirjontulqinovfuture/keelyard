@@ -127,3 +127,38 @@ Natija o'lchovi: nechta kishi `keelyard selftest` ni o'tkazdi, nechta PR ochildi
 
 GitHub yulduzlar va forklar, PyPI yuklashlar (pypistats), `good first issue` dan kelgan PR soni, workshop ishtirokchilari soni.
 Har oy bir marta ko'rib chiqish; o'lchanmagan raqamni hech qayerda e'lon qilmaslik.
+
+## 9. Awesome-list qoralamalari (PR ochilmagan, faqat matn)
+
+Har bir ro'yxatning CONTRIBUTING qoidasini avval o'qish; ba'zilari faqat issue formasi orqali qabul qiladi. Bitta ro'yxatga bitta yozuv.
+
+**punkpeye/awesome-mcp-servers** (bo'lim: Developer Tools; format: nom, til/joy belgilari, tavsif)
+
+```markdown
+- [akobirjontulqinovfuture/keelyard](https://github.com/akobirjontulqinovfuture/keelyard) 🐍 🏠 🍎 🪟 🐧 - Proof gate, rollback and output trimming for coding agents: blocks "done" until tests pass, undoes any agent step from a shadow git, trims noisy tool output. Works with Claude Code, Codex and OpenCode.
+```
+
+**hesreallyhim/awesome-claude-code** (odatda issue formasi orqali; bo'lim: Tooling / Hooks)
+
+```text
+Name: keelyard
+URL: https://github.com/akobirjontulqinovfuture/keelyard
+Category: Hooks / Tooling
+Description: Claude Code hooks + MCP server that keep the session from ending until tests pass on the current files, snapshot every edit so any step can be rolled back (`keelyard rewind to <n>`), and trim noisy command output. Local only, Apache-2.0. Checked against a real Claude Code binary in CI.
+```
+
+**wong2/awesome-mcp-servers** va **appcypher/awesome-mcp-servers**
+
+```markdown
+- **[keelyard](https://github.com/akobirjontulqinovfuture/keelyard)** - Test-proof gate, rollback of agent steps and token-light tools (read_file, run_compact, find_symbol) for coding agents.
+```
+
+**e2b-dev/awesome-ai-agents** yoki **awesome-ai-devtools** (bo'lim: Coding agents / Developer tools)
+
+```markdown
+- [keelyard](https://github.com/akobirjontulqinovfuture/keelyard) - Makes Claude Code, Codex and OpenCode prove their work with a passing test run, rolls back any agent step, and trims token-heavy output. CLI + MCP server, local only.
+```
+
+**MCP Registry / Glama**: keelyard allaqachon `io.github.akobirjontulqinovfuture/keelyard` nomi bilan bor; yangi versiyadan keyin yangilash.
+
+Qoida: raqam yozilsa, faqat `bench/overhead.json` dagi o'lchangan raqam. "Eng yaxshi", "birinchi" kabi so'zlar yo'q.

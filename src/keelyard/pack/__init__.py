@@ -63,7 +63,7 @@ CATALOG: dict[str, Addon] = {a.name: a for a in (
           hint=("install the CLI: uvx google-agents-cli (see https://github.com/google/agents-cli)",)),
     Addon("context7", "up-to-date library docs (MCP server + skills)", "upstash/context7", "MIT", skills="context7",
           command=("npx", "-y", "@upstash/context7-mcp@latest"),
-          hint=("needs Node.js; optional: set CONTEXT7_API_KEY in your shell for higher limits (keelyard never stores it)",)),
+          hint=("needs Node.js; optional CONTEXT7_API_KEY env var for higher limits (never stored)",)),
     Addon("chrome-devtools", "drive and debug a real Chrome: a11y, LCP, memory leaks (MCP + skills)", "ChromeDevTools/chrome-devtools-mcp",
           "Apache-2.0", skills="chrome-devtools", command=("npx", "-y", "chrome-devtools-mcp@latest"), hint=("needs Node.js and Chrome",)),
     Addon("exa", "Exa web search and code search (remote MCP + skills)", "exa-labs/exa-mcp-server", "MIT", skills="exa", url="https://mcp.exa.ai/mcp"),

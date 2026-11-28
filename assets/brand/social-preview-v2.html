@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1280px;height:640px;background:#0B0B0B;font-family:Inter,sans-serif;color:#F6F5F0;overflow:hidden;position:relative}
+.glow{position:absolute;right:-160px;top:-120px;width:720px;height:720px;background:radial-gradient(circle,rgba(61,220,132,.16),transparent 62%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:40px 40px}
+.left{position:absolute;left:72px;top:70px;width:560px}
+.brand{display:flex;align-items:center;gap:18px;font-weight:800;font-size:40px;letter-spacing:-1px}
+h1{margin-top:58px;font-size:62px;line-height:1.04;font-weight:800;letter-spacing:-2.2px}
+h1 em{font-style:normal;color:#3DDC84}
+p{margin-top:26px;font-size:24px;line-height:1.4;color:#A9A9A2}
+.tags{position:absolute;left:72px;bottom:56px;font-family:'JetBrains Mono',monospace;font-size:19px;color:#3DDC84}
+.tags span{color:#6B6B66}
+.term{position:absolute;right:64px;top:118px;width:540px;height:392px;background:#141414;border:1px solid #2A2A2A;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.55);font-family:'JetBrains Mono',monospace;font-size:18px;line-height:1.62;padding:20px 26px}
+.dots{display:flex;gap:8px;margin-bottom:16px}.dots i{width:12px;height:12px;border-radius:50%;background:#333;display:block}
+.c{color:#6B6B66}.g{color:#3DDC84}.r{color:#FF6B6B}.w{color:#F6F5F0}.m{color:#A9A9A2}
+</style></head><body><div class="grid"></div><div class="glow"></div>
+<div class="left">
+ <div class="brand"><svg width="56" height="56" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1A1A1A" stroke="#2A2A2A"/><path d="M20 12v40M44 12L24 32" stroke="#F6F5F0" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M27 35l8 9 13-18" fill="none" stroke="#3DDC84" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>keelyard</div>
+ <h1>Your AI agent says “done”.<br><em>Make it prove it.</em></h1>
+ <p>Test-proof gate, one-command rollback of any agent step, fewer tokens. Local, open source.</p>
+</div>
+<div class="tags">Claude Code <span>·</span> Codex <span>·</span> OpenCode <span>·</span> MCP</div>
+<div class="term"><div class="dots"><i></i><i></i><i></i></div>
+<div class="c"># agent deleted 3 tests, tries to stop</div>
+<div><span class="r">✗ not proven</span> <span class="m">3 tests removed</span></div>
+<div class="m">  stop blocked, agent sent back</div>
+<div style="height:10px"></div>
+<div><span class="c">$</span> <span class="w">keelyard rewind to 2</span></div>
+<div class="m">  restored test_cart.py</div>
+<div style="height:10px"></div>
+<div><span class="c">$</span> <span class="w">keelyard status</span></div>
+<div><span class="g">✓ proven</span> <span class="m">tests pass on current files</span></div>
+<div style="height:10px"></div>
+<div><span class="c">$</span> <span class="w">keelyard add superpowers</span></div>
+<div><span class="g">✓</span> <span class="m">.claude/skills/ (14 skills)</span></div>
+</div></body></html>
