@@ -1,0 +1,4 @@
+From https://github.com/tobi/qmd/tree/8be0c42395c02ff73bce6d6c2e67d7905b0a771c/skills/qmd
+License: MIT (copy installed as LICENSE.txt next to this file).
+Modified by keelyard: Markdown layout only (trailing spaces, blank lines, rules, table padding,
+editor directives). Every word is kept in order; other files are unchanged.

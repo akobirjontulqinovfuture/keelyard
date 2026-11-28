@@ -1,0 +1,4 @@
+From https://github.com/google-gemini/gemini-skills/tree/c4d0c62c1240e08a90546186bf320600ab6a039a/skills/gemini-api-cli
+License: Apache-2.0 (copy installed as LICENSE.txt next to this file).
+Modified by keelyard: Markdown layout only (trailing spaces, blank lines, rules, table padding,
+editor directives). Every word is kept in order; other files are unchanged.

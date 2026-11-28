@@ -1,0 +1,644 @@
+{
+ "agent-skills": {
+  "license": "MIT",
+  "repo": "addyosmani/agent-skills",
+  "sha": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+  "skills": {
+   "accessibility-engineering": {
+    "files": [
+     "SKILL.md",
+     "references/shared/accessibility-checklist.md",
+     "scripts/audit-a11y.sh"
+    ],
+    "skipped": []
+   },
+   "api-and-interface-design": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "browser-testing-with-devtools": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "ci-cd-and-automation": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "code-review-and-quality": {
+    "files": [
+     "SKILL.md",
+     "references/shared/performance-checklist.md",
+     "references/shared/security-checklist.md"
+    ],
+    "skipped": []
+   },
+   "code-simplification": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "constraint-driven-development": {
+    "files": [
+     "SKILL.md",
+     "references/floor-guard.md",
+     "scripts/quality-gate.mjs"
+    ],
+    "skipped": []
+   },
+   "context-engineering": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "debugging-and-error-recovery": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "deprecation-and-migration": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "documentation-and-adrs": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "doubt-driven-development": {
+    "files": [
+     "SKILL.md",
+     "references/shared/orchestration-patterns.md"
+    ],
+    "skipped": []
+   },
+   "frontend-ui-engineering": {
+    "files": [
+     "SKILL.md",
+     "references/shared/accessibility-checklist.md"
+    ],
+    "skipped": []
+   },
+   "git-workflow-and-versioning": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "idea-refine": {
+    "files": [
+     "SKILL.md",
+     "examples.md",
+     "frameworks.md",
+     "refinement-criteria.md",
+     "scripts/idea-refine.sh"
+    ],
+    "skipped": []
+   },
+   "incremental-implementation": {
+    "files": [
+     "SKILL.md",
+     "references/shared/definition-of-done.md"
+    ],
+    "skipped": []
+   },
+   "interview-me": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "observability-and-instrumentation": {
+    "files": [
+     "SKILL.md",
+     "references/shared/observability-checklist.md"
+    ],
+    "skipped": []
+   },
+   "performance-optimization": {
+    "files": [
+     "SKILL.md",
+     "references/optimization-patterns.md",
+     "references/shared/performance-checklist.md"
+    ],
+    "skipped": []
+   },
+   "planning-and-task-breakdown": {
+    "files": [
+     "SKILL.md",
+     "references/shared/definition-of-done.md"
+    ],
+    "skipped": []
+   },
+   "security-and-hardening": {
+    "files": [
+     "SKILL.md",
+     "references/hardening-patterns.md",
+     "references/shared/security-checklist.md"
+    ],
+    "skipped": []
+   },
+   "shipping-and-launch": {
+    "files": [
+     "SKILL.md",
+     "references/shared/accessibility-checklist.md",
+     "references/shared/definition-of-done.md",
+     "references/shared/performance-checklist.md",
+     "references/shared/security-checklist.md"
+    ],
+    "skipped": []
+   },
+   "source-driven-development": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "spec-driven-development": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "test-driven-development": {
+    "files": [
+     "SKILL.md",
+     "references/shared/testing-patterns.md"
+    ],
+    "skipped": []
+   },
+   "using-agent-skills": {
+    "files": [
+     "SKILL.md",
+     "references/shared/definition-of-done.md"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "agents-cli": {
+  "license": "Apache-2.0",
+  "repo": "google/agents-cli",
+  "sha": "ea7a3c9003d11514c5ba5a46a7ceaffb333e5b76",
+  "skills": {
+   "google-agents-cli-adk-code": {
+    "files": [
+     "SKILL.md",
+     "references/adk-go-workflows.md",
+     "references/adk-go.md",
+     "references/adk-python-live.md",
+     "references/adk-python-workflows.md",
+     "references/adk-python.md",
+     "references/recipes.md"
+    ],
+    "skipped": []
+   },
+   "google-agents-cli-deploy": {
+    "files": [
+     "SKILL.md",
+     "references/agent-runtime.md",
+     "references/batch-inference.md",
+     "references/cicd-pipeline.md",
+     "references/cloud-run.md",
+     "references/cmek.md",
+     "references/gke.md",
+     "references/terraform-patterns.md",
+     "references/testing-deployed-agents.md"
+    ],
+    "skipped": []
+   },
+   "google-agents-cli-eval": {
+    "files": [
+     "SKILL.md",
+     "references/advanced-commands.md",
+     "references/builtin-tools-eval.md",
+     "references/dataset_schema.md",
+     "references/live-eval.md",
+     "references/metrics-guide.md",
+     "references/multimodal-eval.md",
+     "references/user-simulation.md"
+    ],
+    "skipped": []
+   },
+   "google-agents-cli-observability": {
+    "files": [
+     "SKILL.md",
+     "references/adk-docs.md",
+     "references/bigquery-agent-analytics.md",
+     "references/cloud-trace-and-logging.md",
+     "references/feedback-mechanism.md"
+    ],
+    "skipped": []
+   },
+   "google-agents-cli-publish": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "google-agents-cli-scaffold": {
+    "files": [
+     "SKILL.md",
+     "references/flags.md"
+    ],
+    "skipped": []
+   },
+   "google-agents-cli-workflow": {
+    "files": [
+     "SKILL.md",
+     "references/brainstorming.md",
+     "references/commands.md",
+     "references/extension.md",
+     "references/internals.md",
+     "references/spec-template.md",
+     "references/terminology.md"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "chrome-devtools": {
+  "license": "Apache-2.0",
+  "repo": "ChromeDevTools/chrome-devtools-mcp",
+  "sha": "597b029dc9f1c1bbb48b71dc3d8abf25efec6f8c",
+  "skills": {
+   "a11y-debugging": {
+    "files": [
+     "SKILL.md",
+     "references/a11y-snippets.md"
+    ],
+    "skipped": []
+   },
+   "chrome-devtools": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "chrome-devtools-cli": {
+    "files": [
+     "SKILL.md",
+     "references/installation.md"
+    ],
+    "skipped": []
+   },
+   "cookie-debugging": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "debug-optimize-lcp": {
+    "files": [
+     "SKILL.md",
+     "references/elements-and-size.md",
+     "references/lcp-breakdown.md",
+     "references/lcp-snippets.md",
+     "references/optimization-strategies.md"
+    ],
+    "skipped": []
+   },
+   "inspect-in-devtools": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "memory-leak-debugging": {
+    "files": [
+     "SKILL.md",
+     "references/common-leaks.md"
+    ],
+    "skipped": []
+   },
+   "troubleshooting": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "context7": {
+  "license": "MIT",
+  "repo": "upstash/context7",
+  "sha": "e8d84b8ebcc82866703f7ea86a61c7261dbc07d4",
+  "skills": {
+   "context7-cli": {
+    "files": [
+     "SKILL.md",
+     "references/docs.md",
+     "references/setup.md"
+    ],
+    "skipped": []
+   },
+   "context7-mcp": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "find-docs": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "exa": {
+  "license": "MIT",
+  "repo": "exa-labs/exa-mcp-server",
+  "sha": "81d687e7669b3769007ad46b4fd6839f7c2b6414",
+  "skills": {
+   "exa-agent": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "search": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "gemini": {
+  "license": "Apache-2.0",
+  "repo": "google-gemini/gemini-skills",
+  "sha": "c4d0c62c1240e08a90546186bf320600ab6a039a",
+  "skills": {
+   "gemini-api-cli": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "gemini-api-dev": {
+    "files": [
+     "SKILL.md",
+     "references/migration.md"
+    ],
+    "skipped": []
+   },
+   "gemini-live-api-dev": {
+    "files": [
+     "SKILL.md",
+     "references/migration.md"
+    ],
+    "skipped": []
+   },
+   "gemini-omni-flash-api": {
+    "files": [
+     "SKILL.md",
+     "scripts/upload_file.py",
+     "scripts/video/generate_video.py",
+     "scripts/video/inspect_video.py",
+     "scripts/video/prep_video.py"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "nextjs": {
+  "license": "MIT",
+  "repo": "vercel/next.js",
+  "sha": "91488f9db32a19b02e6756a4bcdb34fa487ef52f",
+  "skills": {
+   "next-bundle-optimizer": {
+    "files": [
+     "SKILL.md",
+     "references/client-dependencies.md",
+     "references/fix-patterns.md",
+     "references/graph-methods.md"
+    ],
+    "skipped": []
+   },
+   "next-cache-components-adoption": {
+    "files": [
+     "SKILL.md",
+     "references/dev-only-validations.md",
+     "references/per-page-decisions.md"
+    ],
+    "skipped": []
+   },
+   "next-cache-components-optimizer": {
+    "files": [
+     "SKILL.md",
+     "reference/red-test-robustness.md",
+     "rig-template.md",
+     "test-template.md"
+    ],
+    "skipped": []
+   },
+   "next-dev-loop": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "next-partial-prefetching-adoption": {
+    "files": [
+     "SKILL.md",
+     "rig-template.md"
+    ],
+    "skipped": []
+   },
+   "next-partial-prefetching-optimizer": {
+    "files": [
+     "SKILL.md",
+     "reference/red-test-robustness.md",
+     "rig-template.md"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "playwright": {
+  "license": "Apache-2.0",
+  "repo": "microsoft/playwright-cli",
+  "sha": "dc5f4d5616ab5a28ded12fd7101a4d49bd59a820",
+  "skills": {
+   "playwright-cli": {
+    "files": [
+     "SKILL.md",
+     "references/element-attributes.md",
+     "references/playwright-tests.md",
+     "references/pr-attachments.md",
+     "references/request-mocking.md",
+     "references/running-code.md",
+     "references/session-management.md",
+     "references/storage-state.md",
+     "references/test-generation.md",
+     "references/tracing.md",
+     "references/video-recording.md"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "qmd": {
+  "license": "MIT",
+  "repo": "tobi/qmd",
+  "sha": "8be0c42395c02ff73bce6d6c2e67d7905b0a771c",
+  "skills": {
+   "qmd": {
+    "files": [
+     "SKILL.md",
+     "references/mcp-setup.md"
+    ],
+    "skipped": []
+   }
+  }
+ },
+ "superpowers": {
+  "license": "MIT",
+  "repo": "obra/superpowers",
+  "sha": "22f0b463e7a5e579904dd6211a520321035526f7",
+  "skills": {
+   "brainstorming": {
+    "files": [
+     "SKILL.md",
+     "builder-check-prompt.md",
+     "scripts/frame-template.html",
+     "scripts/helper.js",
+     "scripts/server.cjs",
+     "scripts/start-server.sh",
+     "scripts/stop-server.sh",
+     "visual-companion.md"
+    ],
+    "skipped": []
+   },
+   "dispatching-parallel-agents": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "executing-plans": {
+    "files": [
+     "SKILL.md",
+     "scripts/task-done",
+     "scripts/task-start"
+    ],
+    "skipped": []
+   },
+   "finishing-a-development-branch": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "receiving-code-review": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "requesting-code-review": {
+    "files": [
+     "SKILL.md",
+     "code-reviewer.md"
+    ],
+    "skipped": []
+   },
+   "subagent-driven-development": {
+    "files": [
+     "SKILL.md",
+     "implementer-prompt.md",
+     "re-review-prompt.md",
+     "references/batching.md",
+     "references/cannot-verify.md",
+     "references/final-review.md",
+     "references/fix-loop.md",
+     "references/handling-reports.md",
+     "references/preflight.md",
+     "references/resuming.md",
+     "scripts/review-package",
+     "scripts/sdd-repo",
+     "scripts/sdd-workspace",
+     "scripts/task-brief",
+     "task-reviewer-prompt.md"
+    ],
+    "skipped": []
+   },
+   "systematic-debugging": {
+    "files": [
+     "SKILL.md",
+     "condition-based-waiting-example.ts",
+     "condition-based-waiting.md",
+     "defense-in-depth.md",
+     "find-polluter.sh",
+     "root-cause-tracing.md"
+    ],
+    "skipped": []
+   },
+   "test-driven-development": {
+    "files": [
+     "SKILL.md",
+     "writing-good-tests.md"
+    ],
+    "skipped": []
+   },
+   "using-git-worktrees": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "using-superpowers": {
+    "files": [
+     "SKILL.md",
+     "references/antigravity-tools.md",
+     "references/claude-code-tools.md",
+     "references/codex-tools.md",
+     "references/gemini-tools.md",
+     "references/hermes-tools.md",
+     "references/muse-tools.md",
+     "references/pi-tools.md"
+    ],
+    "skipped": []
+   },
+   "verification-before-completion": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "writing-plans": {
+    "files": [
+     "SKILL.md"
+    ],
+    "skipped": []
+   },
+   "writing-skills": {
+    "files": [
+     "SKILL.md",
+     "references/CLAUDE_MD_TESTING.md",
+     "references/anthropic-best-practices.md",
+     "references/bulletproofing.md",
+     "references/discovery.md",
+     "references/flowcharts.md",
+     "references/graphviz-conventions.dot",
+     "references/persuasion-principles.md",
+     "references/testing-skills-with-subagents.md",
+     "render-graphs.js"
+    ],
+    "skipped": []
+   }
+  }
+ }
+}

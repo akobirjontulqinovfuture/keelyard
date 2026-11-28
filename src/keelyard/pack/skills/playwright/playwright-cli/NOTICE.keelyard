@@ -1,0 +1,4 @@
+From https://github.com/microsoft/playwright-cli/tree/dc5f4d5616ab5a28ded12fd7101a4d49bd59a820/skills/playwright-cli
+License: Apache-2.0 (copy installed as LICENSE.txt next to this file).
+Modified by keelyard: Markdown layout only (trailing spaces, blank lines, rules, table padding,
+editor directives). Every word is kept in order; other files are unchanged.
