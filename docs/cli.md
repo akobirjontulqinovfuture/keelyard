@@ -34,6 +34,7 @@ more:
   bench             measure savings on your own machine
   selftest          a scripted agent completes a full task through the agent interface
   install/uninstall wire or unwire one agent by hand
+  add/remove        opt-in skills, MCP servers and CLIs (superpowers, context7, serena, ...)
   filter            compact output piped on stdin
   recall            print the full output that `run` shortened
   state             compact work state: requirements, decisions, changes, open questions
@@ -50,6 +51,8 @@ commands:
     selftest   a scripted agent runs a full task through MCP and hooks in a temp folder
     install    wire one agent in this project
     uninstall  unwire one agent in this project
+    add        add an opt-in skill pack, MCP server or CLI to this project
+    remove     remove an add-on; files you edited stay
     rewind     list, inspect and undo agent steps
     proof      the evidence an agent collected before saying done
     run        run a command and print a compact version of its output
@@ -836,4 +839,53 @@ options:
 examples:
   keelyard uninstall claude
   keelyard uninstall --global
+```
+
+## add
+
+```text
+usage: keelyard add [-h] [--json] [--list] [--agent {claude,codex,opencode}] [--skills-only]
+                    [--mcp-only]
+                    [name]
+
+add an opt-in skill pack, MCP server or CLI to this project
+
+positional arguments:
+  name                  add-on name (see --list)
+
+options:
+  -h, --help            show this help message and exit
+  --json                print one JSON object on stdout (for scripts and agents)
+  --list                show every add-on with its license and startup token cost
+  --agent {claude,codex,opencode}
+                        only this agent (repeatable); default: the agents keelyard is wired for
+                        here, else the ones on this machine
+  --skills-only         skip the MCP config
+  --mcp-only            skip the skills
+
+examples:
+  keelyard add --list
+  keelyard add superpowers
+  keelyard add context7 --agent claude
+  keelyard add serena --mcp-only
+```
+
+## remove
+
+```text
+usage: keelyard remove [-h] [--json] [--agent {claude,codex,opencode}] name
+
+remove an add-on; files you edited stay
+
+positional arguments:
+  name
+
+options:
+  -h, --help            show this help message and exit
+  --json                print one JSON object on stdout (for scripts and agents)
+  --agent {claude,codex,opencode}
+                        only this agent (repeatable)
+
+examples:
+  keelyard remove superpowers
 ```

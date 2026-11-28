@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Add-ons (`keelyard add` / `keelyard remove`).** Opt-in skills, MCP servers and CLIs for Claude Code, Codex and
+  OpenCode: agent-skills (Addy Osmani), superpowers, Next.js, Gemini, Google agents-cli, Context7, Chrome DevTools, Exa,
+  qmd and Playwright CLI skills are bundled (MIT/Apache-2.0, pinned commits, license and notice in every skill folder);
+  Tavily and Serena get their official MCP config only; impeccable, ui-ux-pro-max, planning-with-files, Elephant-Goldfish,
+  Vercel agent-skills (no LICENSE file) and Genkit skills (no license) are link-only. Nothing is installed by default.
+  Removal keeps edited files and MCP entries that are not keelyard's; `keelyard uninstall <agent>` removes that agent's
+  add-ons; rewind never reverts them; doctor shows each add-on's startup token cost. Bundled Markdown is compressed
+  losslessly (layout only, every word kept; 414,809 to 413,049 tokens, -0.4%), see `third_party/skills/REPORT.md`.
+- **Token overhead.** The default MCP tool list is 1,831 tokens (was 1,888 after `work_state` joined core). A test now
+  fails if it grows past 1,850. `bench/overhead.json` and `docs/BENCHMARKS.md` had stale numbers from 13 tools; both are
+  regenerated (2,103 tokens per fresh session).
+- **MCP.** `work_state`'s `action` description named a `record` action that does not exist; it now lists the real ones.
+- **Bench.** The re-read correctness check compared against a file with its final blank line stripped, so it failed on any
+  file that ends in a blank line. It now compares line by line.
 - **Agent skills (`/keesite`, `/keepromo`).** `keelyard install` copies shipped skills from `keelyard/skills/<name>/SKILL.md`
   as slash commands: Claude Code `.claude/commands/<name>.md`, Codex `.codex/prompts/<name>.md` (and
   `~/.codex/prompts` when installed with `--global`), OpenCode `.opencode/command/<name>.md`. Uninstall restores

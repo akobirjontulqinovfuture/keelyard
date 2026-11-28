@@ -184,6 +184,13 @@ gives your config files back byte for byte. Latest `main` instead of the PyPI re
 **Read [what keelyard guarantees and what it doesn't](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/docs/guarantees.md)** before you rely on it. In short:
 snapshots undo files, not databases, migrations or deployed services; proof is only as good as your tests.
 
+## Add-ons (opt-in)
+
+`keelyard add --list` shows well-known skill packs, MCP servers and CLIs you can add in one command:
+superpowers, Addy Osmani's agent-skills, Next.js, Gemini, Context7, Chrome DevTools, Exa, Tavily, Serena, qmd, Playwright CLI
+and more. Nothing is added by default, licenses are respected (no-license repos are link-only), and `keelyard remove`
+keeps your edits. See [Add-ons](https://akobirjontulqinovfuture.github.io/keelyard/guide/addons/).
+
 ## For agents and scripts
 
 An MCP server (typed tools with examples), a short `CLAUDE.md`/`AGENTS.md` section, and for Claude Code a skill
