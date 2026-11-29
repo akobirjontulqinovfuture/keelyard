@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 from dataclasses import dataclass, field
 from importlib import resources
 from importlib.resources.abc import Traversable
@@ -415,6 +416,11 @@ def status(root: Path) -> list[tuple[str, str, str]]:
             detail += f"; skills ~{startup_tokens(addon.skills)} tokens at startup"
         if addon and (addon.command or addon.url):
             detail += "; MCP server adds its tool list to every session"
-        out.append((name, "warn" if missing or not addon else "ok",
-                    f"{len(missing)} file(s) missing. Hint: keelyard add {name}" if missing else detail))
+        if missing:
+            out.append((name, "warn", f"{len(missing)} file(s) missing. Hint: keelyard add {name}"))
+        elif addon and addon.command and any("mcp" in agent for agent in rec["agents"].values()) and not shutil.which(addon.command[0]):
+            hint = f" Hint: {addon.hint[0]}" if addon.hint else ""
+            out.append((name, "warn", f"MCP command {addon.command[0]} not found on PATH.{hint}"))
+        else:
+            out.append((name, "ok" if addon else "warn", detail))
     return out
