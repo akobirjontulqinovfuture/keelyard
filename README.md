@@ -11,21 +11,31 @@
   </picture>
 </a>
 
-**Undo and verify what your AI coding agent did.** keelyard makes Claude Code, Codex and OpenCode pass the tests before they say "done", rolls back any step, and trims token-heavy output.
+### Your AI coding agent says "done". keelyard makes it prove it.
+
+Tests must pass before Claude Code, Codex or OpenCode can stop. Any agent step is one command to undo. Noisy output is trimmed before it eats your tokens. Local, no telemetry, Apache-2.0.
 
 [![PyPI](https://img.shields.io/pypi/v/keelyard?color=111111&label=pypi)](https://pypi.org/project/keelyard/)
 [![Python](https://img.shields.io/pypi/pyversions/keelyard?color=111111)](https://pypi.org/project/keelyard/)
+[![Downloads](https://img.shields.io/pypi/dm/keelyard?color=111111&label=downloads)](https://pypistats.org/packages/keelyard)
+[![Stars](https://img.shields.io/github/stars/akobirjontulqinovfuture/keelyard?style=flat&color=111111)](https://github.com/akobirjontulqinovfuture/keelyard/stargazers)
 [![CI](https://img.shields.io/github/actions/workflow/status/akobirjontulqinovfuture/keelyard/ci.yml?branch=main&label=ci&color=178A52)](https://github.com/akobirjontulqinovfuture/keelyard/actions/workflows/ci.yml)
 [![Codex e2e](https://img.shields.io/github/actions/workflow/status/akobirjontulqinovfuture/keelyard/codex-e2e.yml?branch=main&label=codex%20e2e&color=178A52)](https://github.com/akobirjontulqinovfuture/keelyard/actions/workflows/codex-e2e.yml)
 [![Claude Code e2e](https://img.shields.io/github/actions/workflow/status/akobirjontulqinovfuture/keelyard/claude-e2e.yml?branch=main&label=claude%20code%20e2e&color=178A52)](https://github.com/akobirjontulqinovfuture/keelyard/actions/workflows/claude-e2e.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/akobirjontulqinovfuture/keelyard/badge)](https://scorecard.dev/viewer/?uri=github.com/akobirjontulqinovfuture/keelyard)
 [![License](https://img.shields.io/badge/license-Apache--2.0-111111)](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/LICENSE)
 
-[Quickstart](#quickstart-30-seconds) · [Codex](#works-with-codex) · [Why](#why) · [What it does](#what-it-does) · [Docs](https://akobirjontulqinovfuture.github.io/keelyard/) · [FAQ](https://akobirjontulqinovfuture.github.io/keelyard/faq/) · [Benchmarks](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/BENCHMARKS.md) · [Roadmap](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/ROADMAP.md)
+[Quickstart](#quickstart-30-seconds) · [Numbers](#measured-results-and-their-limits) · [Add-ons](#add-ons-opt-in) · [FAQ](#faq) · [What it does](#what-it-does) · [Docs](https://akobirjontulqinovfuture.github.io/keelyard/) · [FAQ](https://akobirjontulqinovfuture.github.io/keelyard/faq/) · [Benchmarks](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/BENCHMARKS.md) · [Roadmap](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/ROADMAP.md)
 
 <img src="https://raw.githubusercontent.com/akobirjontulqinovfuture/keelyard/main/docs/img/hero.gif" alt="keelyard in a terminal: init, the proof gate stopping an agent that deleted tests, rewind, then proven" width="760">
 
 </div>
+
+```bash
+pipx install keelyard        # or: pip install keelyard
+cd your-project && keelyard init   # wires every agent it finds
+keelyard doctor                    # all green? use your agent as usual
+```
 
 Did your AI coding agent break something, skip the tests, or burn through tokens? keelyard is an open-source command-line tool and MCP server that stops AI coding agents (Claude Code, Codex CLI,
 OpenCode) from finishing until a passing test run proves their work, snapshots every edit so any step can be undone,
@@ -36,6 +46,15 @@ and trims noisy tool output so sessions use fewer tokens. It runs locally, with 
 [reduce Claude Code token usage](https://akobirjontulqinovfuture.github.io/keelyard/how-to/reduce-claude-code-token-usage/)
 
 ## Measured results (and their limits)
+
+| measured | number | source |
+|---|---|---|
+| tokens saved by output filters on 8 real commands (pytest, cargo, ruff, git log, ...) | **50,621** | [`bench/overhead.json`](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/bench/overhead.json) |
+| fixed cost keelyard adds to a fresh session (MCP tools, guide, brief) | 2,103 tokens | same |
+| noisy commands until that cost is repaid (median) | 4 | same |
+| whole-session input tokens, OpenCode `lean` preset, noisy 1,566-test task | **14.2× fewer** | [BENCHMARKS.md](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/BENCHMARKS.md) |
+
+These are per-command and per-task measurements on our machines, not averages over real users. A session that runs no noisy command pays the 2,103 tokens and saves nothing.
 
 On OpenCode 2 with one free model (`opencode/big-pickle`), the `lean` preset cut whole-session input tokens
 **14.2×** on a task with a noisy 1,566-test suite and **6.0×** on a small 66-test task (5 baseline vs 3 lean runs
@@ -170,6 +189,7 @@ gives your config files back byte for byte. Latest `main` instead of the PyPI re
 | Agent deletes or skips a failing test | Easy to miss in a long diff | Fewer tests, new `skip`/`xfail` or removed asserts keep the proof open |
 | A step breaks something | `git stash`/manual undo, if you committed in time | `keelyard rewind to <n>`, and the rewind itself can be undone |
 | 3,000 lines of passing test output | All of it goes into the context window | Errors, warnings and `file:line` kept, the rest collapsed |
+| You want a skill pack or MCP server (superpowers, Context7, Serena...) | Copy files and edit JSON/TOML by hand for each agent | `keelyard add <name>`, license-checked; `keelyard remove` keeps your edits |
 
 ### How it plugs into each agent
 
@@ -191,10 +211,26 @@ superpowers, Addy Osmani's agent-skills, Next.js, Gemini, Context7, Chrome DevTo
 and more. Nothing is added by default, licenses are respected (no-license repos are link-only), and `keelyard remove`
 keeps your edits. See [Add-ons](https://akobirjontulqinovfuture.github.io/keelyard/guide/addons/).
 
+<img src="https://raw.githubusercontent.com/akobirjontulqinovfuture/keelyard/main/docs/img/addons.gif" alt="keelyard add --list, then adding superpowers and context7, a link-only add-on, and remove" width="760">
+
 ## For agents and scripts
 
 An MCP server (typed tools with examples), a short `CLAUDE.md`/`AGENTS.md` section, and for Claude Code a skill
 and slash commands. Every CLI command takes `--json`; exit codes: `0` ok, `1` error, `2` usage, `3` a check failed.
+
+## FAQ
+
+**Does it work without git commits?** Yes. Snapshots live in `.keelyard/shadow.git`; your own `.git` is never read or written by rewind.
+
+**Will it slow my agent down or cost tokens?** It adds about 2,100 tokens to a fresh session and pays that back after about 4 noisy commands (see the table above). Hooks are local Python calls.
+
+**Does it send my code anywhere?** No. No telemetry, no network by default. Only `swarm`/`arena` call a model, and only the endpoint you configure.
+
+**Can it undo a database migration or a deploy?** No. It undoes files. Read [what it guarantees](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/docs/guarantees.md).
+
+**How do I remove it?** `keelyard uninstall <agent>` gives your config files back byte for byte, then `pipx uninstall keelyard`.
+
+More: [docs FAQ](https://akobirjontulqinovfuture.github.io/keelyard/faq/).
 
 ## Docs
 
@@ -224,3 +260,15 @@ Ideas, not code: everything in keelyard is written from scratch. Thanks to
 Read [CONTRIBUTING.md](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/CONTRIBUTING.md) and the [roadmap](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/ROADMAP.md). Issues labeled
 [good first issue](https://github.com/akobirjontulqinovfuture/keelyard/labels/good%20first%20issue) are a good start. Real command logs for the filter corpus are especially welcome.
 Security issues: [SECURITY.md](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/SECURITY.md). Apache-2.0; third-party notices in [NOTICE](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/NOTICE).
+
+### Contributors
+
+<a href="https://github.com/akobirjontulqinovfuture/keelyard/graphs/contributors"><img src="https://contrib.rocks/image?repo=akobirjontulqinovfuture/keelyard" alt="keelyard contributors"></a>
+
+Every merged PR lands here. New to open source? Pick a [good first issue](https://github.com/akobirjontulqinovfuture/keelyard/labels/good%20first%20issue); the steps are written out.
+
+### Star history
+
+If keelyard saved you a bad afternoon, a star helps other developers find it.
+
+<a href="https://star-history.com/#akobirjontulqinovfuture/keelyard&Date"><img src="https://api.star-history.com/svg?repos=akobirjontulqinovfuture/keelyard&type=Date" alt="Star history chart" width="600"></a>
