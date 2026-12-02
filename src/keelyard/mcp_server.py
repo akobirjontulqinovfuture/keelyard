@@ -282,14 +282,12 @@ def route_task(
 @_tool(_ann("Run helper tasks", open_world=True))
 async def swarm(
     tasks: Annotated[list[dict[str, Any]], Field(min_length=1, description=(
-        'Each: {"kind": "ask"|"summarize"|"draft_edit"|"grep", "prompt": str, "files": [paths], "symbols": [names]}. '
-        '"symbols" narrows the context to those definitions. Tip: swarm_plan builds this list for you. '
-        'Example: [{"kind": "ask", "prompt": "Where is the discount applied?", "files": ["cart.py"]}]'))],
+        'Each: {"kind": "ask"|"summarize"|"draft_edit"|"grep", "prompt": str, "files": [paths], "symbols": [names]}; '
+        '"symbols" narrows context to those definitions. swarm_plan builds this list.'))],
 ) -> dict[str, Any]:
-    """Run small tasks on the configured helper model in parallel. Each answer is checked: citations (path:line)
-    must exist; drafts must apply and pass the tests in a throwaway copy (never applied to your files).
-    Failed answers are retried with the checker's notes, best-of-N, then escalated to the strong model if set.
-    With no helper model configured, returns {"mode": "plan", "subagent_tasks": [...]} for your own subagents."""
+    """Run small tasks on the helper model in parallel. Citations (path:line) must exist; drafts must apply and
+    pass tests in a throwaway copy (never your files). Failures retry with checker notes, best-of-N, then the
+    strong model if set. No helper model: returns {"mode": "plan", "subagent_tasks": [...]} for your subagents."""
     cfg, _ = _ctx()
     ts = [Task(kind=t.get("kind", "ask"), prompt=t.get("prompt", ""), files=list(t.get("files", [])),
                symbols=list(t.get("symbols", []))) for t in tasks]
@@ -361,7 +359,7 @@ def memory_search(
     budget_chars: Annotated[int, Field(ge=200, le=20000, description="Max characters of snippets returned.")] = 2400,
     offset: Annotated[int, Field(ge=0, description="Skip this many hits; use next_offset from the last call.")] = 0,
 ) -> dict[str, Any]:
-    """Search past Claude Code, Codex and OpenCode sessions, best match first. New sessions are indexed first.
+    """Search past Claude Code, Codex and OpenCode sessions, best match first.
     Returns {"hits": [{"agent", "session", "project", "ts", "role", "snippet"}], "remaining", "next_offset"?}."""
     cfg, _ = _ctx()
     m = Memory()
@@ -371,7 +369,7 @@ def memory_search(
 
 @_tool(_ann("Work state"))
 def work_state(
-    action: Annotated[Literal["show", "decision", "question", "resolve"], Field(description="show, record, or resolve.")] = "show",
+    action: Annotated[Literal["show", "decision", "question", "resolve"], Field(description="show; decision/question (text, ref); resolve (item).")] = "show",
     text: Annotated[str, Field(description="The decision or question, one line.")] = "",
     ref: Annotated[str, Field(description='Evidence: "path:line", "cmd: <command>" or "#<proof item>". Required for decisions.')] = "",
     item: Annotated[int, Field(ge=0, description="Id to resolve.")] = 0,

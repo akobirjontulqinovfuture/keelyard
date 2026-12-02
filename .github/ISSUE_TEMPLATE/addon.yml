@@ -1,0 +1,36 @@
+name: Add-on proposal
+description: Suggest a skill pack, MCP server or CLI for `keelyard add`
+title: "add-on: <name>"
+labels: ["enhancement", "add-on"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Repository
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options: [skills, MCP server, CLI, plugin (needs its own installer)]
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License (from the repo's LICENSE file)
+      description: MIT/Apache/BSD can be bundled. No license or GPL means config-only or link-only.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful with Claude Code, Codex or OpenCode?
+    validations:
+      required: true
+  - type: textarea
+    id: install
+    attributes:
+      label: Official install or MCP config (link to the upstream docs)

@@ -26,8 +26,8 @@ These are the default (`core`) tools. `[mcp].tools = "all"` adds the rest; `"laz
 | [`run_compact`](#run_compact) |  |  | Run a command and return output with failures, errors and file:line kept and noise dropped. |
 | [`recall`](#recall) | yes |  | Return the full raw output that run_compact or the shell-output filter shortened. |
 | [`find_symbol`](#find_symbol) | yes |  | Where is a symbol defined (best match first), and with refs=true where it is used. |
-| [`swarm`](#swarm) |  |  | Run small tasks on the configured helper model in parallel. Each answer is checked: citations (path:line) |
-| [`memory_search`](#memory_search) | yes |  | Search past Claude Code, Codex and OpenCode sessions, best match first. New sessions are indexed first. |
+| [`swarm`](#swarm) |  |  | Run small tasks on the helper model in parallel. Citations (path:line) must exist; drafts must apply and |
+| [`memory_search`](#memory_search) | yes |  | Search past Claude Code, Codex and OpenCode sessions, best match first. |
 | [`work_state`](#work_state) |  |  | Compact state that survives compaction: requirements, decisions, changed files, open questions. |
 | [`workflow`](#workflow) | yes |  | A short step-by-step guide: plan (plan-implement-verify), debug (loop), review (diff checklist). |
 
@@ -131,18 +131,17 @@ Returns {"matches": [...], "remaining", "next_offset"?}; results are paged, neve
 
 ## swarm
 
-Run small tasks on the configured helper model in parallel. Each answer is checked: citations (path:line)
-must exist; drafts must apply and pass the tests in a throwaway copy (never applied to your files).
-Failed answers are retried with the checker's notes, best-of-N, then escalated to the strong model if set.
-With no helper model configured, returns {"mode": "plan", "subagent_tasks": [...]} for your own subagents.
+Run small tasks on the helper model in parallel. Citations (path:line) must exist; drafts must apply and
+pass tests in a throwaway copy (never your files). Failures retry with checker notes, best-of-N, then the
+strong model if set. No helper model: returns {"mode": "plan", "subagent_tasks": [...]} for your subagents.
 
 | parameter | type | default | description |
 |---|---|---|---|
-| `tasks` | array | required | Each: {"kind": "ask"|"summarize"|"draft_edit"|"grep", "prompt": str, "files": [paths], "symbols": [names]}. "symbols" narrows the context to those definitions. Tip: swarm_plan builds this list for you. Example: [{"kind": "ask", "prompt": "Where is the discount applied?", "files": ["cart.py"]}] |
+| `tasks` | array | required | Each: {"kind": "ask"|"summarize"|"draft_edit"|"grep", "prompt": str, "files": [paths], "symbols": [names]}; "symbols" narrows context to those definitions. swarm_plan builds this list. |
 
 ## memory_search
 
-Search past Claude Code, Codex and OpenCode sessions, best match first. New sessions are indexed first.
+Search past Claude Code, Codex and OpenCode sessions, best match first.
 Returns {"hits": [{"agent", "session", "project", "ts", "role", "snippet"}], "remaining", "next_offset"?}.
 
 | parameter | type | default | description |
@@ -159,7 +158,7 @@ Record each key decision with a ref to the file line or command that backs it.
 
 | parameter | type | default | description |
 |---|---|---|---|
-| `action` | "show" / "decision" / "question" / "resolve" | "show" | show, record, or resolve. |
+| `action` | "show" / "decision" / "question" / "resolve" | "show" | show; decision/question (text, ref); resolve (item). |
 | `text` | string | "" | The decision or question, one line. |
 | `ref` | string | "" | Evidence: "path:line", "cmd: <command>" or "#<proof item>". Required for decisions. |
 | `item` | integer | 0 | Id to resolve. |

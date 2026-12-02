@@ -1,0 +1,4 @@
+From https://github.com/exa-labs/exa-mcp-server/tree/81d687e7669b3769007ad46b4fd6839f7c2b6414/skills/search
+License: MIT (copy installed as LICENSE.txt next to this file).
+Modified by keelyard: Markdown layout only (trailing spaces, blank lines, rules, table padding,
+editor directives). Every word is kept in order; other files are unchanged.

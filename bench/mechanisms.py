@@ -126,7 +126,7 @@ def m2_reread(repo: Path, cfg) -> dict:
         before += 3 * tok(first)  # read, read again, read after an edit
         after += tok(first) + tok(unchanged) + tok(changed)
         if "diff only" in changed:
-            ok &= apply_diff(orig.replace("\r\n", "\n"), changed.split("diff only:\n", 1)[1]) == "".join(lines).rstrip("\n")
+            ok &= apply_diff(orig.replace("\r\n", "\n"), changed.split("diff only:\n", 1)[1]) == "\n".join("".join(lines).splitlines())
         ok &= "# edited" in forced and len(forced) >= full
     return {"before": before, "after": after, "correct": bool(ok),
             "check": "diff applied to the first read reproduces the edited file exactly; force=true returns it all"}
