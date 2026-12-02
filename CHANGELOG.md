@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Use `keelyard add --dry-run` to preview skill and MCP configuration changes without writing files.
-
+- **Add-on preview.** `keelyard add <name> --dry-run` shows the skills and MCP entries a real install would write,
+  and changes nothing (#45, thanks @henrivalle).
 - **Add-ons (`keelyard add` / `keelyard remove`).** Opt-in skills, MCP servers and CLIs for Claude Code, Codex and
   OpenCode: agent-skills (Addy Osmani), superpowers, Next.js, Gemini, Google agents-cli, Context7, Chrome DevTools, Exa,
   qmd and Playwright CLI skills are bundled (MIT/Apache-2.0, pinned commits, license and notice in every skill folder);
