@@ -17,6 +17,7 @@
   add-ons; rewind never reverts them; doctor shows each add-on's startup token cost. Bundled Markdown is compressed
   losslessly (layout only, every word kept; 414,809 to 413,049 tokens, -0.4%), see `third_party/skills/REPORT.md`.
 - `keelyard doctor` reports missing MCP commands and shows the installation hint when available.
+- `keelyard doctor` tells Codex users "open /hooks once to trust keelyard's hooks" until a Codex hook has fired (#16).
 - **Token overhead.** The default MCP tool list is 1,831 tokens (was 1,888 after `work_state` joined core). A test now
   fails if it grows past 1,850. `bench/overhead.json` and `docs/BENCHMARKS.md` had stale numbers from 13 tools; both are
   regenerated (2,103 tokens per fresh session).
