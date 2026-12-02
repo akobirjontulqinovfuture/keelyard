@@ -845,7 +845,7 @@ examples:
 
 ```text
 usage: keelyard add [-h] [--json] [--list] [--agent {claude,codex,opencode}] [--skills-only]
-                    [--mcp-only]
+                    [--dry-run] [--mcp-only]
                     [name]
 
 add an opt-in skill pack, MCP server or CLI to this project
@@ -861,6 +861,7 @@ options:
                         only this agent (repeatable); default: the agents keelyard is wired for
                         here, else the ones on this machine
   --skills-only         skip the MCP config
+  --dry-run             preview changes without writing files
   --mcp-only            skip the skills
 
 examples:

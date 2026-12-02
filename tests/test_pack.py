@@ -209,6 +209,33 @@ def test_list_reports_startup_cost(project, monkeypatch, capsys):
     assert rows["superpowers"]["startup_tokens"] > 0 and rows["serena"]["kind"] == "mcp" and rows["genkit"]["kind"] == "link"
 
 
+def test_add_dry_run_matches_install_without_writing(project):
+    cfg = project / ".codex" / "config.toml"
+    cfg.parent.mkdir()
+    cfg.write_text('model = "gpt-5"\n', encoding="utf-8")
+    before = set(project.rglob("*"))
+
+    preview = pack.add("exa", project, ["codex", "opencode"], dry_run=True)
+
+    assert preview["done"]
+    assert set(project.rglob("*")) == before
+    assert cfg.read_text(encoding="utf-8") == 'model = "gpt-5"\n'
+    assert preview == pack.add("exa", project, ["codex", "opencode"])
+
+
+def test_add_cli_dry_run_reports_plan_without_writing(project, monkeypatch, capsys):
+    from keelyard.cli import main
+
+    monkeypatch.chdir(project)
+    before = set(project.rglob("*"))
+
+    assert main(["add", "exa", "--agent", "codex", "--dry-run", "--json"]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["dry_run"] is True
+    assert plan["done"]
+    assert set(project.rglob("*")) == before
+
+
 def test_doctor_warns_if_stdio_mcp_command_is_missing(project, monkeypatch):
     pack.add("qmd", project, ["codex"])
     looked_up = []

@@ -203,6 +203,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--agent", action="append", choices=["claude", "codex", "opencode"],
                    help="only this agent (repeatable); default: the agents keelyard is wired for here, else the ones on this machine")
     p.add_argument("--skills-only", dest="mcp", action="store_false", help="skip the MCP config")
+    p.add_argument("--dry-run", action="store_true", help="preview changes without writing files")
     p.add_argument("--mcp-only", dest="skills", action="store_false", help="skip the skills")
     p = cmd("remove", "remove an add-on; files you edited stay", "examples:\n  keelyard remove superpowers")
     p.add_argument("name")
@@ -1260,7 +1261,7 @@ def do_add(a):
     ad = pack.get(a.name)
     agents = [] if ad.link else _addon_agents(a, root)
     try:
-        res = pack.add(a.name, root, agents, skills=a.skills, mcp=a.mcp)
+        res = pack.add(a.name, root, agents, skills=a.skills, mcp=a.mcp, dry_run=a.dry_run)
     except pack.InstallError as e:
         raise Fail(str(e)) from None
     if _human(a):
@@ -1269,13 +1270,15 @@ def do_add(a):
             for c in res["link"]:
                 ui.out.print(f"      {c}", markup=False)
             ui.out.print(f"      source: https://github.com/{ad.repo}", style="muted", markup=False)
+        if a.dry_run:
+            ui.out.print("Dry run: no files changed.", style="muted")
         for d in res["done"]:
-            ui.line("ok", a.name, d)
+            ui.line("ok", a.name, f"would write {d}" if a.dry_run else d)
         for w in res["warn"]:
             ui.line("warn", a.name, w)
         for n in res["next"]:
             ui.out.print(f"      next: {n}", style="muted", markup=False)
-    return 0, {"name": a.name, "agents": agents, **res}
+    return 0, {"name": a.name, "agents": agents, **res, **({"dry_run": True} if a.dry_run else {})}
 
 
 def do_remove(a):

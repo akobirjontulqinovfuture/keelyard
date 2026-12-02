@@ -189,7 +189,7 @@ def _mcp_entry(agent: str, spec: dict) -> dict:
     return {"type": "remote", "url": spec["url"], "enabled": True} if "url" in spec else {"type": "local", "command": spec["command"], "enabled": True}
 
 
-def _write_mcp(agent: str, root: Path, name: str, spec: dict) -> tuple[str, str]:
+def _write_mcp(agent: str, root: Path, name: str, spec: dict, *, dry_run: bool = False) -> tuple[str, str]:
     """Returns (what was done, warning)."""
     rel = MCP_FILES[agent]
     path = root / rel
@@ -197,7 +197,8 @@ def _write_mcp(agent: str, root: Path, name: str, spec: dict) -> tuple[str, str]
         text = path.read_text(encoding="utf-8") if path.exists() else ""
         if re.search(rf"^\[mcp_servers\.{re.escape(name)}\]", re.sub(r"# keelyard-add:.*?:end\n?", "", text, flags=re.S), re.M):
             return "", f"{rel} already has [mcp_servers.{name}]; left it alone"
-        _codex_set(path, name, _codex_block(name, spec))
+        if not dry_run:
+            _codex_set(path, name, _codex_block(name, spec))
         return f"{rel} (MCP server {name}; Codex reads it once you trust this project)", ""
     key = "mcpServers" if agent == "claude" else "mcp"
     data = _read_json(path)
@@ -205,8 +206,9 @@ def _write_mcp(agent: str, root: Path, name: str, spec: dict) -> tuple[str, str]
     have = data.get(key, {}).get(name)
     if have is not None and have != want:
         return "", f"{rel} already has an MCP server named {name}; left it alone"
-    data.setdefault(key, {})[name] = want
-    _write_json(path, data)
+    if not dry_run:
+        data.setdefault(key, {})[name] = want
+        _write_json(path, data)
     return f"{rel} (MCP server {name})", ""
 
 
@@ -234,8 +236,10 @@ def _remove_mcp(agent: str, root: Path, name: str, rec: dict) -> str:
     return rel
 
 
-def add(name: str, root: Path, agents: list[str], skills: bool = True, mcp: bool = True) -> dict:
-    """Install an add-on for these agents. Returns {"done": [...], "warn": [...], "next": [...], "link": [...]}"""
+def add(
+    name: str, root: Path, agents: list[str], skills: bool = True, mcp: bool = True, *, dry_run: bool = False
+) -> dict:
+    """Install or preview an add-on for these agents. Returns {"done": [...], "warn": [...], "next": [...], "link": [...]}"""
     addon = get(name)
     if addon.link:
         return {"done": [], "warn": [], "next": [], "link": list(addon.link), "why": addon.why_link}
@@ -271,10 +275,12 @@ def add(name: str, root: Path, agents: list[str], skills: bool = True, mcp: bool
                     rel_in = src[0]
                     data = src[1].read_bytes()
                     rel = f"{sdir}/{skill}/{rel_in}"
-                    _put(root / rel, data, executable=_is_exec(src[1]))
+                    if not dry_run:
+                        _put(root / rel, data, executable=_is_exec(src[1]))
                     files[rel] = _sha(data)
                 rel = f"{sdir}/{skill}/LICENSE.txt"
-                _put(root / rel, lic)
+                if not dry_run:
+                    _put(root / rel, lic)
                 files[rel] = _sha(lic)
                 placed += 1
             if placed:
@@ -289,7 +295,7 @@ def add(name: str, root: Path, agents: list[str], skills: bool = True, mcp: bool
             if "mcp" in arec:
                 continue
             created = not (root / MCP_FILES[agent]).exists()
-            what, w = _write_mcp(agent, root, name, spec)
+            what, w = _write_mcp(agent, root, name, spec, dry_run=dry_run)
             if w:
                 warn.append(w)
                 continue
@@ -298,7 +304,8 @@ def add(name: str, root: Path, agents: list[str], skills: bool = True, mcp: bool
     rec["agents"] = {a: r for a, r in rec["agents"].items() if r.get("files") or r.get("mcp") or r.get("shared")}
     if not rec["agents"]:
         del state["addons"][name]
-    _save_state(root, state)
+    if not dry_run:
+        _save_state(root, state)
     return {"done": done, "warn": warn, "next": list(addon.hint), "link": []}
 
 
