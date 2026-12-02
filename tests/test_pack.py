@@ -91,7 +91,8 @@ def test_link_only_and_unlicensed_addons_are_never_vendored():
     assert not any(a.name == "serena" and a.skills for a in pack.CATALOG.values())  # GPL app: config only
 
 
-def test_add_and_remove_for_claude(project):
+def test_add_and_remove_for_claude(project, monkeypatch):
+    monkeypatch.setattr(pack.shutil, "which", lambda command: "/tools/npx" if command == "npx" else None)
     (project / ".mcp.json").write_text(json.dumps({"mcpServers": {"mine": {"command": "x"}}}), encoding="utf-8")
     res = pack.add("context7", project, ["claude"])
     assert not res["warn"] and res["next"]
@@ -206,3 +207,25 @@ def test_list_reports_startup_cost(project, monkeypatch, capsys):
     assert main(["add", "--list", "--json"]) == 0
     rows = {r["name"]: r for r in json.loads(capsys.readouterr().out)["addons"]}
     assert rows["superpowers"]["startup_tokens"] > 0 and rows["serena"]["kind"] == "mcp" and rows["genkit"]["kind"] == "link"
+
+
+def test_doctor_warns_if_stdio_mcp_command_is_missing(project, monkeypatch):
+    pack.add("qmd", project, ["codex"])
+    looked_up = []
+
+    def missing(command):
+        looked_up.append(command)
+        return None
+
+    monkeypatch.setattr(pack.shutil, "which", missing)
+    [(name, state, detail)] = pack.status(project)
+    assert (name, state) == ("qmd", "warn")
+    assert looked_up == ["qmd"]
+    assert "npm install -g @tobilu/qmd" in detail
+
+
+def test_doctor_ignores_stdio_command_for_skills_only(project, monkeypatch):
+    pack.add("qmd", project, ["codex"], mcp=False)
+    monkeypatch.setattr(pack.shutil, "which", lambda command: None)
+    [(name, state, _)] = pack.status(project)
+    assert (name, state) == ("qmd", "ok")
