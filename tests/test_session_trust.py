@@ -240,7 +240,14 @@ def test_audit_persist_false_does_not_write(cfg, project):
     assert data["session"] == "s1" and data["claims"]
 
 
-def test_transcript_path_must_stay_under_allowlist(cfg, project, tmp_path):
+def test_transcript_path_must_stay_under_allowlist(cfg, project, tmp_path, monkeypatch):
+    # Home is on the allowlist. On Windows, pytest's tmp_path lives under
+    # %LOCALAPPDATA%\Temp, i.e. under home, so a sibling of the project would
+    # be allowed and this test failed on windows-latest (release 1.3.1 onward).
+    # Point home at an empty sibling folder so `outside` is truly off the list.
+    fake_home = tmp_path / "fake-home"
+    fake_home.mkdir()
+    monkeypatch.setattr(Path, "home", staticmethod(lambda: fake_home))
     outside = tmp_path / "secret.jsonl"
     write_claude_transcript(outside, ["All tests passed."])
     hooks.handle("SessionStart", claude("SessionStart", source="startup", transcript_path=str(outside)), cfg)
@@ -317,3 +324,13 @@ def test_ci_post_comment_rejects_bad_repo_or_pr():
         post_comment("x", 1, "not a repo", "tok")
     with pytest.raises(RuntimeError, match="positive"):
         post_comment("x", 0, "a/b", "tok")
+
+
+def test_ci_ignores_missing_github_base_ref(cfg, project, monkeypatch):
+    """A CI GITHUB_BASE_REF that is not in this repo must not fail `ci --diff-only`."""
+    monkeypatch.setenv("GITHUB_BASE_REF", "main")
+    monkeypatch.delenv("GITHUB_BASE_SHA", raising=False)
+    from keelyard.ci import default_base, inventory_diff
+    assert default_base(project) is None
+    diff = inventory_diff(cfg)
+    assert diff["ok"] is True and diff["base"] is None
