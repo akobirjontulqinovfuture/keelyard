@@ -1,0 +1,4 @@
+From https://github.com/google/agents-cli/tree/ea7a3c9003d11514c5ba5a46a7ceaffb333e5b76/skills/google-agents-cli-publish
+License: Apache-2.0 (copy installed as LICENSE.txt next to this file).
+Modified by keelyard: Markdown layout only (trailing spaces, blank lines, rules, table padding,
+editor directives). Every word is kept in order; other files are unchanged.

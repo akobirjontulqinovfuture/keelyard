@@ -59,6 +59,13 @@ def _skill_exclude() -> str:
 
 
 
+def _pack_exclude(root: Path) -> str:
+    """Skill folders placed by `keelyard add`: rewind must not revert an add-on install."""
+    from .pack import exclude_lines
+
+    return "".join(f"{ln}\n" for ln in exclude_lines(root))
+
+
 # Secrets never enter a snapshot (and so never a diff, report or rewind). Example files stay in.
 SECRETS = (".env\n.env.*\n!.env.example\n!.env.sample\n!.env.template\n*.pem\n*.key\n*.p12\n*.pfx\n*.jks\n*.keystore\n"
            "id_rsa*\nid_dsa*\nid_ecdsa*\nid_ed25519*\n.npmrc\n.pypirc\n.netrc\n.git-credentials\n.dockercfg\n"
@@ -110,7 +117,7 @@ class Shadow:
         """EXCLUDE + secrets (unless [rewind].include_secrets) + your own [rewind].exclude patterns."""
         opts = self.cfg.section("rewind")
         extra = "".join(f"{p}\n" for p in opts.get("exclude", []) or [])
-        return EXCLUDE + _skill_exclude() + ("" if opts.get("include_secrets", False) else SECRETS) + extra
+        return EXCLUDE + _skill_exclude() + _pack_exclude(self.cfg.root) + ("" if opts.get("include_secrets", False) else SECRETS) + extra
 
     def _ensure(self) -> None:
         self.cfg.require_project()

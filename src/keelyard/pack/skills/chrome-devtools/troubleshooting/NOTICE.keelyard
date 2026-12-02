@@ -1,0 +1,4 @@
+From https://github.com/ChromeDevTools/chrome-devtools-mcp/tree/597b029dc9f1c1bbb48b71dc3d8abf25efec6f8c/skills/troubleshooting
+License: Apache-2.0 (copy installed as LICENSE.txt next to this file).
+Modified by keelyard: Markdown layout only (trailing spaces, blank lines, rules, table padding,
+editor directives). Every word is kept in order; other files are unchanged.

@@ -59,6 +59,7 @@ packages = ["src/keelyard"]
 [tool.mypy]
 python_version = "3.11"
 files = ["src/keelyard"]
+exclude = ["src/keelyard/pack/skills/"]
 warn_unused_ignores = true
 warn_redundant_casts = true
 warn_unused_configs = true
@@ -67,6 +68,7 @@ show_error_codes = true
 [tool.ruff]
 line-length = 145
 target-version = "py311"
+extend-exclude = ["src/keelyard/pack/skills"]  # vendored third-party skills, kept byte for byte
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -79,6 +81,8 @@ ignore = ["B008"]
 [tool.ruff.lint.per-file-ignores]
 "src/keelyard/arena.py" = ["E501"]
 "src/keelyard/cli.py" = ["E501"]
+"src/keelyard/pack/__init__.py" = ["E501"]
+"scripts/vendor_skills.py" = ["E501"]
 "src/keelyard/mcp_server.py" = ["E501"]
 "src/keelyard/theme.py" = ["E501"]
 "src/keelyard/report.py" = ["E501"]

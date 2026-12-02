@@ -1,0 +1,5 @@
+name: keelyard
+# Third-party skills vendored byte for byte (scripts/vendor_skills.py). keelyard never runs them;
+# they are copied into a project only on `keelyard add`. Findings belong upstream.
+paths-ignore:
+  - src/keelyard/pack/skills

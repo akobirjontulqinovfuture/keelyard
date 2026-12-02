@@ -50,6 +50,7 @@ more:
   bench             measure savings on your own machine
   selftest          a scripted agent completes a full task through the agent interface
   install/uninstall wire or unwire one agent by hand
+  add/remove        opt-in skills, MCP servers and CLIs (superpowers, context7, serena, ...)
   filter            compact output piped on stdin
   recall            print the full output that `run` shortened
   state             compact work state: requirements, decisions, changes, open questions
@@ -194,6 +195,19 @@ def _parser() -> argparse.ArgumentParser:
             p.add_argument("--codex-project-mcp", action="store_true",
                            help="Codex: register the keelyard MCP server in this project's .codex/config.toml instead of asking you to edit "
                         "~/.codex/config.toml (Codex reads it only for trusted projects)")
+
+    p = cmd("add", "add an opt-in skill pack, MCP server or CLI to this project",
+            "examples:\n  keelyard add --list\n  keelyard add superpowers\n  keelyard add context7 --agent claude\n  keelyard add serena --mcp-only")
+    p.add_argument("name", nargs="?", help="add-on name (see --list)")
+    p.add_argument("--list", action="store_true", help="show every add-on with its license and startup token cost")
+    p.add_argument("--agent", action="append", choices=["claude", "codex", "opencode"],
+                   help="only this agent (repeatable); default: the agents keelyard is wired for here, else the ones on this machine")
+    p.add_argument("--skills-only", dest="mcp", action="store_false", help="skip the MCP config")
+    p.add_argument("--dry-run", action="store_true", help="preview changes without writing files")
+    p.add_argument("--mcp-only", dest="skills", action="store_false", help="skip the skills")
+    p = cmd("remove", "remove an add-on; files you edited stay", "examples:\n  keelyard remove superpowers")
+    p.add_argument("name")
+    p.add_argument("--agent", action="append", choices=["claude", "codex", "opencode"], help="only this agent (repeatable)")
 
     r = group(cmd("rewind", "list, inspect and undo agent steps"), "action", "")
     r.s.required = False  # bare `keelyard rewind` lists steps
@@ -452,6 +466,15 @@ def _skill_checks(root: Path) -> list[tuple[str, str, str, str]]:
     return rows
 
 
+def _addon_checks(root: Path) -> list[tuple[str, str, str, str]]:
+    from . import pack
+
+    try:
+        return [("add-ons", st, name, detail) for name, st, detail in pack.status(root)]
+    except (OSError, ValueError, pack.InstallError) as e:
+        return [("add-ons", "warn", "pack.json", f"{e}. Hint: keelyard remove <name>, or delete .keelyard/pack.json")]
+
+
 def _checks() -> list[tuple[str, str, str, str]]:
     """(section, state, label, detail)."""
     import importlib.util
@@ -546,6 +569,7 @@ def _checks() -> list[tuple[str, str, str, str]]:
         else:
             rows.append(("agents", "skip", x, "not installed"))
     rows.extend(_skill_checks(root))
+    rows.extend(_addon_checks(root))
     return rows
 
 
@@ -1189,7 +1213,9 @@ def do_install(a):
         done = inst.install(a.agent, root, preset=getattr(a, "preset", "lean"), codex_project_mcp=getattr(a, "codex_project_mcp", False),
                             terse=None if getattr(a, "terse", True) else False)
     else:
-        done = inst.uninstall(a.agent, root)
+        from . import pack
+
+        done = pack.remove_agent(a.agent, root) + inst.uninstall(a.agent, root)
     if _human(a):
         for n, item in enumerate(done or ["nothing to remove"]):
             first, *rest = item.splitlines()
@@ -1201,6 +1227,74 @@ def do_install(a):
 
 
 do_uninstall = do_install
+
+
+def _addon_agents(a, root) -> list[str]:
+    from .adapters import install as inst
+
+    if a.agent:
+        return list(dict.fromkeys(a.agent))
+    wired = [x for x in inst.AGENTS if inst.installed(x, root)]
+    found = wired or list(inst.detect())
+    if not found:
+        raise Fail("no agent found. Hint: keelyard add <name> --agent claude|codex|opencode")
+    return found
+
+
+def do_add(a):
+    from . import pack, ui
+
+    if a.list or not a.name:
+        rows = []
+        for ad in pack.CATALOG.values():
+            cost = pack.startup_tokens(ad.skills) if ad.skills else 0
+            rows.append({"name": ad.name, "kind": ad.kind, "license": ad.license, "startup_tokens": cost, "summary": ad.summary,
+                         "source": f"https://github.com/{ad.repo}"})
+        if _human(a):
+            ui.out.print("  opt-in add-ons (nothing is installed until you add it):\n")
+            for r in rows:
+                cost = f"~{r['startup_tokens']} tok" if r["startup_tokens"] else ""
+                ui.out.print(f"  {r['name']:<20} {r['kind']:<11} {cost:>9}  {r['summary']}", markup=False)
+            ui.out.print("\n  keelyard add <name>   ·   link = official installer only (license or plugin layout)", style="muted")
+        return 0, {"addons": rows}
+    root = config.find_root()
+    ad = pack.get(a.name)
+    agents = [] if ad.link else _addon_agents(a, root)
+    try:
+        res = pack.add(a.name, root, agents, skills=a.skills, mcp=a.mcp, dry_run=a.dry_run)
+    except pack.InstallError as e:
+        raise Fail(str(e)) from None
+    if _human(a):
+        if res["link"]:
+            ui.line("ok", a.name, f"link-only: {res['why']}")
+            for c in res["link"]:
+                ui.out.print(f"      {c}", markup=False)
+            ui.out.print(f"      source: https://github.com/{ad.repo}", style="muted", markup=False)
+        if a.dry_run:
+            ui.out.print("Dry run: no files changed.", style="muted")
+        for d in res["done"]:
+            ui.line("ok", a.name, f"would write {d}" if a.dry_run else d)
+        for w in res["warn"]:
+            ui.line("warn", a.name, w)
+        for n in res["next"]:
+            ui.out.print(f"      next: {n}", style="muted", markup=False)
+    return 0, {"name": a.name, "agents": agents, **res, **({"dry_run": True} if a.dry_run else {})}
+
+
+def do_remove(a):
+    from . import pack, ui
+
+    root = config.find_root()
+    try:
+        res = pack.remove(a.name, root, a.agent)
+    except pack.InstallError as e:
+        raise Fail(str(e)) from None
+    if _human(a):
+        for d in res["done"]:
+            ui.line("ok", a.name, d)
+        for w in res["warn"]:
+            ui.line("warn", a.name, w)
+    return 0, {"name": a.name, **res}
 
 
 def _print_json(data) -> None:

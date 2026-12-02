@@ -52,6 +52,7 @@ nav:
       - Session trust: guide/session-trust.md
       - Always on: guide/brain.md
       - Presets: guide/presets.md
+      - Add-ons: guide/addons.md
       - Swarm: guide/swarm.md
       - Arena: guide/arena.md
       - For agents: guide/agents.md
