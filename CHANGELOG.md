@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Codex hooks.** Hook results for Codex no longer use the Claude-only `updatedToolOutput` field, which made Codex mark
+  the hook as failed; patch bodies are read from `tool_input.command`; Codex shell output is filtered like Claude's
+  (#11, thanks @Mr-Neutr0n).
+- **Docs.** Monorepo `.keelyard/config.toml` example in `docs/config.md` (#10, thanks @Enard52).
 - **Add-on preview.** `keelyard add <name> --dry-run` shows the skills and MCP entries a real install would write,
   and changes nothing (#45, thanks @henrivalle).
 - **Add-ons (`keelyard add` / `keelyard remove`).** Opt-in skills, MCP servers and CLIs for Claude Code, Codex and
