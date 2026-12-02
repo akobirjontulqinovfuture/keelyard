@@ -72,6 +72,7 @@ max_output_chars = 6000
 
 # Models are plain names you choose; keelyard never assumes a vendor's lineup.
 # provider = "openai" (any OpenAI-compatible /chat/completions) or "anthropic".
+# [models.*] values are examples: use your own provider, endpoint and model ids.
 [models.cheap]
 provider = "openai"
 base_url = "http://localhost:11434/v1"
@@ -106,7 +107,7 @@ max_blocks = 3
 
 [mcp]
 # MCP tool set offered to the agent:
-# "core" (default): 13 workflow tools to keep tool schemas compact in context.
+# "core" (default): the compact workflow tool set, to keep tool schemas small in context.
 # "all": adds outline, project_map, rewind_diff, usage_report, route_task,
 #        swarm_plan, swarm_verify, and status for extended agent introspection.
 tools = "core"
@@ -163,7 +164,7 @@ api_key_env = ""
 [models.strong]
 provider = "anthropic"
 base_url = "https://api.anthropic.com"
-model = "claude-3-5-sonnet-20241022"
+model = "your-strong-model"
 api_key_env = "ANTHROPIC_API_KEY"
 ```
 
@@ -174,4 +175,3 @@ Environment variables:
 | `KEELYARD_ROOT` | use this folder as the project root instead of searching upward for `.keelyard` or `.git` |
 | `XDG_DATA_HOME` | where the memory index lives (default `~/.local/share/keelyard`) |
 | `NO_COLOR`, `FORCE_COLOR=0` | plain terminal output |
-
