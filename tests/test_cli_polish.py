@@ -38,6 +38,24 @@ def test_doctor_warns_when_codex_mcp_is_not_registered(home, tmp_path):  # noqa:
     assert not any(c["check"] == "codex mcp" for c in checks)
 
 
+def test_doctor_tells_codex_users_to_trust_hooks_until_they_fire(home, tmp_path):  # noqa: F811
+    p = _proj(tmp_path)
+    assert ky("install", "codex", cwd=p).returncode == 0
+    checks = json.loads(ky("doctor", "--json", cwd=p).stdout)["checks"]
+    assert any(c["check"] == "codex hooks" and "open /hooks once to trust" in c["detail"] for c in checks)
+    # fire a real Codex hook so the heartbeat comes from the hook writer, not from a hand-written file
+    import os
+    import sys
+    env = {k: v for k, v in os.environ.items() if k != "KEELYARD_ROOT"}
+    payload = json.dumps({"session_id": "s", "cwd": str(p), "hook_event_name": "Stop"})
+    r = subprocess.run([sys.executable, "-m", "keelyard.cli", "hook", "codex", "Stop"], cwd=p, env=env,
+                       input=payload.encode("utf-8"), capture_output=True, timeout=120)
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+    assert (p / ".keelyard" / "hooks_seen.json").exists()
+    checks = json.loads(ky("doctor", "--json", cwd=p).stdout)["checks"]
+    assert not any(c["check"] == "codex hooks" for c in checks)
+
+
 def test_every_text_file_access_is_utf8():
     """Windows defaults to cp1252: an Uzbek/Cyrillic comment or an emoji in an agent log would crash keelyard."""
     import re

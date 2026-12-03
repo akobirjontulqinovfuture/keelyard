@@ -564,6 +564,8 @@ def _checks() -> list[tuple[str, str, str, str]]:
             if x == "codex" and not _codex_mcp_registered(root):
                 rows.append(("agents", "warn", "codex mcp", "hooks are wired but ~/.codex/config.toml has no [mcp_servers.keelyard]. "
                              "Hint: `keelyard install codex --codex-project-mcp` (this project) or `keelyard install codex --global` (all projects)"))
+            if x == "codex" and not _codex_hooks_seen(root):
+                rows.append(("agents", "warn", "codex hooks", "Codex: open /hooks once to trust keelyard's hooks"))
         elif x in found:
             rows.append(("agents", "warn", x, f"installed but not wired. Hint: keelyard install {x}"))
         else:
@@ -571,6 +573,15 @@ def _checks() -> list[tuple[str, str, str, str]]:
     rows.extend(_skill_checks(root))
     rows.extend(_addon_checks(root))
     return rows
+
+
+def _codex_hooks_seen(root: Path) -> bool:
+    """True once a Codex hook has fired (heartbeat in .keelyard/hooks_seen.json)."""
+    try:
+        seen = json.loads((root / ".keelyard" / "hooks_seen.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return bool(seen.get("codex")) if isinstance(seen, dict) else False
 
 
 def _codex_mcp_registered(root: Path) -> bool:
