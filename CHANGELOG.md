@@ -24,6 +24,8 @@
 - **MCP.** `work_state`'s `action` description named a `record` action that does not exist; it now lists the real ones.
 - **Bench.** The re-read correctness check compared against a file with its final blank line stripped, so it failed on any
   file that ends in a blank line. It now compares line by line.
+- **Session brief skips bytecode caches.** The brief's project map no longer lists `__pycache__/*.pyc` (and other
+  `.pyo`, `.mypy_cache`, `.pytest_cache`, `.ruff_cache` entries) in projects that do not ignore them in git.
 - **Agent skills (`/keesite`, `/keepromo`).** `keelyard install` copies shipped skills from `keelyard/skills/<name>/SKILL.md`
   as slash commands: Claude Code `.claude/commands/<name>.md`, Codex `.codex/prompts/<name>.md` (and
   `~/.codex/prompts` when installed with `--global`), OpenCode `.opencode/command/<name>.md`. Uninstall restores
