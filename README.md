@@ -42,8 +42,11 @@ OpenCode) from finishing until a passing test run proves their work, snapshots e
 and trims noisy tool output so sessions use fewer tokens. It runs locally, with no telemetry.
 
 **Common questions:** [roll back Claude Code or Codex changes](https://akobirjontulqinovfuture.github.io/keelyard/how-to/roll-back-claude-code-codex-changes/) ·
-[make an agent prove its work / stop it skipping tests](https://akobirjontulqinovfuture.github.io/keelyard/how-to/make-ai-coding-agent-prove-its-work/) ·
-[reduce Claude Code token usage](https://akobirjontulqinovfuture.github.io/keelyard/how-to/reduce-claude-code-token-usage/)
+[make Claude Code run tests before saying done](https://akobirjontulqinovfuture.github.io/keelyard/how-to/make-claude-code-run-tests-before-done/) ·
+[undo agent edits without a git commit](https://akobirjontulqinovfuture.github.io/keelyard/how-to/undo-ai-coding-agent-edits/) ·
+[reduce Claude Code token usage](https://akobirjontulqinovfuture.github.io/keelyard/how-to/reduce-claude-code-token-usage/) ·
+[vs Claude Code /rewind](https://akobirjontulqinovfuture.github.io/keelyard/compare/keelyard-vs-claude-code-rewind/) ·
+[vs rtk](https://akobirjontulqinovfuture.github.io/keelyard/compare/keelyard-vs-rtk/)
 
 ## Measured results (and their limits)
 

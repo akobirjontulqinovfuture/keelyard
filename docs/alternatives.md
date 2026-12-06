@@ -1,7 +1,11 @@
 # keelyard alternatives and comparisons
 
 What other tools do, and when you might want them instead of, or next to, keelyard. Facts about other projects
-come from their own READMEs; numbers are only ours where we say "measured". Full table: [Landscape](landscape.md).
+come from their own READMEs; numbers are only ours where we say "measured". Full table: [Landscape](landscape.md). Dedicated pages:
+[keelyard vs Claude Code /rewind](compare/keelyard-vs-claude-code-rewind.md),
+[keelyard vs Codex CLI undo](compare/keelyard-vs-codex-undo.md),
+[keelyard vs rtk](compare/keelyard-vs-rtk.md).
+
 
 ## keelyard vs doing nothing
 

@@ -26,6 +26,16 @@ DESCRIPTIONS = {
     "tests before saying done, and stop agents from skipping or deleting tests, with a Stop-hook proof gate.",
     "how-to/reduce-claude-code-token-usage.md": "How to reduce Claude Code token usage: cap and filter tool output, "
     "avoid repeat reads. Measured results, their limits, and how to reproduce them.",
+    "how-to/make-claude-code-run-tests-before-done.md": "How to make Claude Code run tests before saying done: a Stop "
+    "hook blocks the finish until a passing test run is recorded after the last edit.",
+    "how-to/undo-ai-coding-agent-edits.md": "How to undo AI coding agent edits without a git commit, using keelyard's "
+    "local MCP rewind tools and a separate .keelyard/shadow.git snapshot store.",
+    "compare/keelyard-vs-claude-code-rewind.md": "keelyard rewind compared with Claude Code /rewind checkpoints: what "
+    "each restores, what Bash and subagent edits miss, and when to use both.",
+    "compare/keelyard-vs-codex-undo.md": "Codex CLI has no built-in undo today. Compare git, the removed /undo, and "
+    "keelyard rewind for rolling back Codex file changes without a commit.",
+    "compare/keelyard-vs-rtk.md": "keelyard vs rtk for coding-agent output filters. On our 8-command measurement rtk "
+    "was slightly tighter. keelyard also does a proof gate and rewind.",
     "faq.md": "Answers to common questions: how to make Claude Code or Codex prove tests pass, how to roll back an AI "
               "agent's edit, and how to reduce agent token usage.",
     "alternatives.md": "How keelyard compares with built-in agent features and with rtk, repomix, serena, ccusage and "
@@ -60,8 +70,24 @@ APP = {
     "codeRepository": REPO, "license": "https://www.apache.org/licenses/LICENSE-2.0",
     "softwareVersion": None, "programmingLanguage": "Python",
     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-    "author": {"@type": "Person", "name": "Akobir Tulkinov", "url": "https://github.com/akobirjontulqinovfuture"},
+    "author": {"@type": "Person", "name": "Akobir Tulqinov", "url": "https://github.com/akobirjontulqinovfuture"},
 }
+
+
+
+def _howto(markdown, name, description, url):
+    fence = re.search(r"```(?:bash)?\n(.*?)```", markdown, re.S)
+    steps = []
+    if fence:
+        for i, line in enumerate(fence.group(1).splitlines(), 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            steps.append({"@type": "HowToStep", "position": len(steps) + 1, "name": line, "text": line})
+    if not steps:
+        return None
+    return {"@type": "HowTo", "name": name, "description": description, "url": url,
+            "tool": {"@type": "HowToTool", "name": "keelyard"}, "step": steps}
 
 
 def on_page_markdown(markdown, page, config, files):
@@ -79,9 +105,15 @@ def on_page_markdown(markdown, page, config, files):
     elif src == "faq.md" or src.startswith("how-to/"):
         qa = [(q, a) for q, a in re.findall(r"^#{1,2} (.+?)\n\n(.+?)(?=\n## |\Z)", markdown, re.S | re.M)
               if q.startswith("How") or q.endswith("?")]
-        page.meta["jsonld"] = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q.strip(),
-             "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"\s+", " ", a).strip()}} for q, a in qa]})
+             "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"\s+", " ", a).strip()}} for q, a in qa]}
+        if src.startswith("how-to/"):
+            how = _howto(markdown, page.title or src, DESCRIPTIONS.get(src, ""),
+                         f"{config['site_url']}{_url(src)}")
+            page.meta["jsonld"] = json.dumps({"@context": "https://schema.org", "@graph": [how, faq]} if how else faq)
+        else:
+            page.meta["jsonld"] = json.dumps(faq)
     page.meta["jsonld"] = page.meta.get("jsonld", "").replace("</", "<\\/")
     return markdown
 
