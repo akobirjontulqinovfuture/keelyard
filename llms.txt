@@ -4,6 +4,7 @@
 
 Canonical project: https://github.com/akobirjontulqinovfuture/keelyard
 Documentation: https://akobirjontulqinovfuture.github.io/keelyard/
+Marketing site: https://akobirjontulqinovfuture.github.io/keelyard-site/
 Package: https://pypi.org/project/keelyard/
 
 ## Key concepts
@@ -26,6 +27,8 @@ Package: https://pypi.org/project/keelyard/
 - [Alternatives and scope](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/docs/alternatives.md)
 - [Installation policy for AI agents](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/AGENTS-install.md)
 - [Full factual LLM reference](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/llms-full.txt)
+- [Marketing FAQ](https://akobirjontulqinovfuture.github.io/keelyard-site/faq.html)
+- [Marketing comparisons](https://akobirjontulqinovfuture.github.io/keelyard-site/compare.html)
 
 ## Install (requires explicit user consent before an AI agent runs these)
 

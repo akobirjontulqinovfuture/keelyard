@@ -5,6 +5,7 @@
 {% endblock %}
 {% block extrahead %}
   <meta name="google-site-verification" content="LD1PDl6JkhxIh9Ar85_ntpkahEFWdHd4F9_tPWzVfXM" />
+  <link rel="describedby" href="{{ config.site_url }}llms.txt" type="text/markdown">
   {%- set title = ((page.meta.title if page.meta and page.meta.title else page.title) ~ " · " ~ config.site_name) if page and page.title and not page.is_homepage else "Undo and verify what your AI coding agent did · " ~ config.site_name -%}
   {%- set desc = (page.meta.description if page and page.meta and page.meta.description else config.site_description) -%}
   {%- set img = config.site_url ~ "assets/social-preview.png" -%}

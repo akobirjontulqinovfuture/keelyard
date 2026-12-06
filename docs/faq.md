@@ -95,3 +95,29 @@ Yes, optionally. Set `[budget].max_tokens` (or `max_usd` with your own `[prices]
 When the cap is crossed, further edits and shell commands are denied; Stop and rewind still work. Caps default
 to off. Spend is read from the agent's transcript when keelyard knows its path. See [Session trust](guide/session-trust.md).
 
+
+## How is keelyard different from Claude Code /rewind or OpenCode /undo?
+
+Those commands undo edits from that agent's own session. keelyard snapshots every edit and shell command, across
+Claude Code, Codex and OpenCode, in a separate `.keelyard/shadow.git` directory, and the rewind itself can be undone.
+It does not replace the built-in commands. See [Alternatives](alternatives.md) and [Rewind](guide/rewind.md).
+
+## Does keelyard work with Cursor, Copilot or other agents?
+
+Not today. `keelyard init` wires Claude Code, Codex CLI and OpenCode only. See [For agents](guide/agents.md).
+
+## What if my project has no tests?
+
+The proof gate can only check what your test suite checks. You can still use rewind (file snapshots) and output
+trimming. See [Guarantees and limits](guarantees.md).
+
+## Is keelyard a memory MCP server?
+
+No. Some MCP tools store or recall session memory. keelyard can [search past sessions and add up usage from local
+logs](guide/memory.md), but its main job is the proof gate plus undo. A memory tool can be used next to it.
+See [Alternatives](alternatives.md).
+
+## Is keelyard a sandbox or a security boundary?
+
+No. It runs as your user. Snapshots omit secrets such as `.env` and keys, but keelyard does not isolate the agent.
+See [Guarantees and limits](guarantees.md).

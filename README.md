@@ -182,6 +182,8 @@ gives your config files back byte for byte. Latest `main` instead of the PyPI re
 
 ### Without vs with keelyard
 
+Longer comparisons, including built-in undo and other tools: [alternatives](https://akobirjontulqinovfuture.github.io/keelyard/alternatives/).
+
 | | Without | With keelyard |
 |---|---|---|
 | Agent says "done" | You take its word, then run the tests yourself | It can't stop until tests pass on the current files; the proof is shown |
