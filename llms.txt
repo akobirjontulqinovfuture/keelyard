@@ -29,6 +29,7 @@ Package: https://pypi.org/project/keelyard/
 - [Full factual LLM reference](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/llms-full.txt)
 - [Marketing FAQ](https://akobirjontulqinovfuture.github.io/keelyard-site/faq.html)
 - [Marketing comparisons](https://akobirjontulqinovfuture.github.io/keelyard-site/compare.html)
+- [Marketing guides](https://akobirjontulqinovfuture.github.io/keelyard-site/guides.html)
 
 ## Install (requires explicit user consent before an AI agent runs these)
 
