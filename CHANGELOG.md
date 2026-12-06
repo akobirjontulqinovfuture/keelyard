@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Docs (GEO).** Expanded the alternatives page (vs doing nothing, vs built-in undo, vs output/memory tools), added FAQ answers for Cursor/Copilot support, no-test projects, memory MCP tools and sandbox limits, and pointed PyPI at the marketing site. The docs hook already emits JSON-LD, robots.txt, llms.txt and llms-full.txt.
 - **Codex hooks.** Hook results for Codex no longer use the Claude-only `updatedToolOutput` field, which made Codex mark
   the hook as failed; patch bodies are read from `tool_input.command`; Codex shell output is filtered like Claude's
   (#11, thanks @Mr-Neutr0n).

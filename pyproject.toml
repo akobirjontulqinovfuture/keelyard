@@ -44,6 +44,7 @@ keelyard = "keelyard.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/akobirjontulqinovfuture/keelyard"
+Website = "https://akobirjontulqinovfuture.github.io/keelyard-site/"
 Documentation = "https://akobirjontulqinovfuture.github.io/keelyard/"
 Source = "https://github.com/akobirjontulqinovfuture/keelyard"
 Issues = "https://github.com/akobirjontulqinovfuture/keelyard/issues"
