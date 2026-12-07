@@ -1,0 +1,20 @@
+{
+  "name": "keelyard",
+  "owner": {
+    "name": "Akobir Tulqinov",
+    "url": "https://github.com/akobirjontulqinovfuture"
+  },
+  "metadata": {
+    "description": "keelyard for Claude Code: a proof gate before \"done\", undo for every agent step, smaller tool output."
+  },
+  "plugins": [
+    {
+      "name": "keelyard",
+      "source": "./plugins/keelyard",
+      "description": "Make Claude Code prove its work with a passing test run before it says done, undo any step, and spend fewer tokens on noisy output.",
+      "category": "development",
+      "homepage": "https://akobirjontulqinovfuture.github.io/keelyard-site/",
+      "license": "Apache-2.0"
+    }
+  ]
+}

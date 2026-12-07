@@ -136,6 +136,23 @@ keelyard init --preset lean   # wires Claude Code, Codex and OpenCode; fewest to
 keelyard doctor               # everything green?
 ```
 
+**Claude Code plugin instead (no project files written):**
+
+```text
+/plugin marketplace add akobirjontulqinovfuture/keelyard
+/plugin install keelyard@keelyard
+```
+
+The plugin runs the same hooks as `keelyard install claude` and adds `/keelyard:gain`, `/keelyard:prove` and
+`/keelyard:undo`. It calls the `keelyard` CLI, so `pipx install keelyard` first (it falls back to `uvx keelyard`).
+If a project is also wired with `keelyard install claude`, the plugin stays quiet there, so no hook runs twice.
+
+**See what it did:** `keelyard gain` adds up, on your machine, the tokens keelyard kept out of the model's context
+(filtered output, skipped repeat reads, diffs instead of rereads), the test runs it recorded, the "done" claims it held
+back, and the steps you can undo. Token counts are estimates (about 4 characters per token). `--global` covers every
+project. Before undoing, `keelyard rewind to <n> --dry-run` lists the files that would change, and
+`keelyard rewind undo` takes the last rewind back.
+
 Use your agent as usual. `keelyard status` shows the proof and the timeline; `keelyard uninstall <agent>`
 gives your config files back byte for byte. Latest `main` instead of the PyPI release:
 `pipx install git+https://github.com/akobirjontulqinovfuture/keelyard`.

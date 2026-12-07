@@ -37,6 +37,22 @@ This writes:
 Originals are kept, and `keelyard uninstall claude` restores them. For every project at once, use
 `keelyard init --global` (writes `~/.claude/settings.json`, `~/.claude.json` and `~/.claude/CLAUDE.md`).
 
+### Or: the Claude Code plugin
+
+```text
+/plugin marketplace add akobirjontulqinovfuture/keelyard
+/plugin install keelyard@keelyard
+```
+
+The plugin (in [`plugins/keelyard`](https://github.com/akobirjontulqinovfuture/keelyard/tree/main/plugins/keelyard))
+registers the same six hooks and the MCP server, and adds `/keelyard:gain`, `/keelyard:prove` and `/keelyard:undo`.
+It writes no files into your project except `.keelyard/` (config and snapshots, made on the first session in a git
+repo). Its hooks call `scripts/keelyard.sh`, which runs the installed `keelyard`, else `uvx keelyard`, else
+`pipx run keelyard`; with none of them it prints how to install keelyard and lets the session continue.
+
+Use one or the other per project. If `keelyard install claude` or `keelyard init --global` already wired Claude Code,
+the plugin's hooks exit without doing anything, so nothing runs twice. Remove it with `/plugin uninstall keelyard@keelyard`.
+
 ## 3. Approve the MCP server once
 
 Claude Code asks before it starts servers from a project's `.mcp.json`. Until then:

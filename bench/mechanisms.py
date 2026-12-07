@@ -273,10 +273,15 @@ def m6_tools() -> dict:
 def main() -> None:
     import os
 
-    saved_root = os.environ.get("KEELYARD_ROOT")
+    saved_root, saved_gain = os.environ.get("KEELYARD_ROOT"), os.environ.get("KEELYARD_NO_GAIN")
+    os.environ["KEELYARD_NO_GAIN"] = "1"  # benchmark reads are not savings: keep them out of `keelyard gain`
     try:
         _main()
     finally:
+        if saved_gain is None:
+            os.environ.pop("KEELYARD_NO_GAIN", None)
+        else:
+            os.environ["KEELYARD_NO_GAIN"] = saved_gain
         if saved_root is None:
             os.environ.pop("KEELYARD_ROOT", None)
         else:

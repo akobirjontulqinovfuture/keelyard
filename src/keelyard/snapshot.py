@@ -293,6 +293,29 @@ class Shadow:
         with file_lock(self.lock):
             return self._rewind(n, target)
 
+    def preview(self, n: int) -> dict:
+        """What `rewind(n)` would do to the worktree, without touching it or the timeline."""
+        target = self.get(n)
+        current = self.tree_hash()
+        restore: list[str] = []
+        remove: list[str] = []
+        for ln in self._git("diff", "--name-status", "--no-renames", target.sha, current).decode(errors="replace").splitlines():
+            status, _, rel = ln.partition("\t")
+            (remove if status == "A" else restore).append(rel)
+        steps = self.steps()
+        latest = steps[-1]
+        latest_tree = self._git("rev-parse", f"{latest.sha}^{{tree}}").decode().strip()
+        return {"step": n, "restore": restore, "remove": remove, "latest": latest.step,
+                "unsnapshotted": latest_tree != current}
+
+    def last_rewind_safety(self) -> int:
+        """The step saved just before the most recent rewind: going back to it takes that rewind back."""
+        steps = self.steps()
+        for i in range(len(steps) - 1, 0, -1):
+            if steps[i].tool == "rewind":
+                return steps[i - 1].step
+        raise SnapshotError("no rewind to undo yet. Hint: `keelyard rewind list` shows every step you can go back to.")
+
     @property
     def journal(self) -> Path:
         return self.root / ".keelyard" / "rewind.journal"

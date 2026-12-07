@@ -26,6 +26,7 @@ everyday:
   risk              risky edits in this session, and the snapshot taken before each one
   watch             live session dashboard: proof, edits, spend, risk, false claims
   budget            token and dollar spend for this session against any cap
+  gain              tokens saved, tests run and "done" claims blocked, counted locally
   ci                markdown proof report for a PR, plus a test-inventory diff against git
 
 more:
@@ -66,6 +67,7 @@ commands:
     risk       risky edits in this session, and the snapshot taken before each one
     watch      live session dashboard: proof, edits, spend, risk, false claims
     budget     token and dollar spend for this session against any cap
+    gain       tokens saved, tests run and "done" claims blocked, counted locally
     ci         markdown proof report for a PR, plus a test-inventory diff against git
     swarm      fan small, checkable tasks out to a cheap model
     arena      run one task across agents and models, compare results
@@ -180,6 +182,7 @@ actions:
     list      list snapshots
     show      show the diff a step made
     to        restore files to a step (undoable)
+    undo      take back the last rewind
     fork      copy a step into a new folder
     snap      take a snapshot now
     recover   finish a rewind that was interrupted (puts back the state from just before it)
@@ -189,6 +192,8 @@ examples:
   keelyard rewind list -i          # browse steps and diffs full-screen
   keelyard rewind show 12          # the diff that step 12 made
   keelyard rewind to 9             # put the files back as they were after step 9
+  keelyard rewind to 9 --dry-run   # show the files it would change, touch nothing
+  keelyard rewind undo             # take back the last rewind
   keelyard rewind fork 9 ../try-b  # copy step 9 into another folder
   keelyard rewind snap             # take a snapshot by hand
 ```
@@ -225,7 +230,7 @@ options:
 ### rewind to
 
 ```text
-usage: keelyard rewind to [-h] [--json] step
+usage: keelyard rewind to [-h] [--json] [--dry-run] step
 
 restore files to a step (undoable)
 
@@ -235,6 +240,7 @@ positional arguments:
 options:
   -h, --help  show this help message and exit
   --json      print one JSON object on stdout (for scripts and agents)
+  --dry-run   show which files would change; touch nothing
 ```
 
 ### rewind fork
