@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -118,6 +119,9 @@ def _filter_bash(cfg: config.Config, tin: dict, resp) -> dict | None:
     raw_dir.mkdir(exist_ok=True)
     (raw_dir / h).write_text(raw, encoding="utf-8")
     note = f"\n[keelyard filtered {approx_tokens(raw)}→{approx_tokens(small)} tokens; full output: keelyard recall {h}]"
+    from .gain import record
+
+    record(cfg.state, "filter", approx_tokens(raw), approx_tokens(small + note))
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse", "updatedToolOutput": {
         "stdout": small + note, "stderr": "", "interrupted": bool(resp.get("interrupted")), "isImage": False}}}
 
@@ -309,9 +313,15 @@ def handle(event: str, payload: dict, cfg: config.Config) -> dict | None:
                     ol = _cap(outline(p), 300)
                 except Exception:  # noqa: BLE001
                     ol = ""
-                return deny(f"keelyard: {f} is unchanged since you read it this session; use the copy in your context."
-                            + (f"\nOutline, to find your place:\n{ol}" if ol.strip() else "")
-                            + "\nIf it was compacted away, read with an offset/limit or keelyard read_file force=true.")
+                msg = (f"keelyard: {f} is unchanged since you read it this session; use the copy in your context."
+                       + (f"\nOutline, to find your place:\n{ol}" if ol.strip() else "")
+                       + "\nIf it was compacted away, read with an offset/limit or keelyard read_file force=true.")
+                from .gain import record
+                from .saver import approx_tokens
+
+                text = p.read_bytes().decode(errors="replace")
+                record(cfg.state, "read-skip", (len(text) + 6 * len(text.splitlines()) + 3) // 4, approx_tokens(msg))
+                return deny(msg)
             text = rc.read(str(p))  # changed: returns a diff when that is much smaller than the file
             if text.startswith("[keelyard]") and "diff only" in text:
                 return deny(text.replace("[keelyard]", "keelyard:", 1)
@@ -409,11 +419,12 @@ def handle(event: str, payload: dict, cfg: config.Config) -> dict | None:
 
 
 def _auto_setup(cfg: config.Config) -> bool:
-    """With a global install, a git project sets itself up on its first session: config + first snapshot."""
+    """With a global install (or the Claude Code plugin), a git project sets itself up on its first session:
+    config + first snapshot."""
     from .adapters.install import global_agents
     from .snapshot import Shadow
 
-    if not global_agents() or not (cfg.root / ".git").exists():
+    if not (global_agents() or _via_plugin()) or not (cfg.root / ".git").exists():
         return False
     config.init(cfg.root)
     try:
@@ -421,6 +432,21 @@ def _auto_setup(cfg: config.Config) -> bool:
     except Exception:  # noqa: BLE001 - a failed snapshot must not block the session
         pass
     return True
+
+
+def _via_plugin() -> bool:
+    """The Claude Code plugin's hook script sets KEELYARD_PLUGIN=1."""
+    return os.environ.get("KEELYARD_PLUGIN") == "1"
+
+
+def _wired_elsewhere(agent: str, root: Path) -> bool:
+    """A plugin hook must not run twice when `keelyard install` / `init --global` already wired the same agent."""
+    from .adapters.install import installed, installed_global
+
+    try:
+        return installed(agent, root) or installed_global(agent)
+    except Exception:  # noqa: BLE001 - unreadable config: let the plugin hook run
+        return False
 
 
 def _seen(cfg: config.Config, agent: str, event: str) -> None:
@@ -454,6 +480,8 @@ def main(agent: str, event: str) -> int:
         elif event == "SessionStart" and config.migrate_lean(cfg):  # upgrade from an older version
             cfg = config.load(cfg.root)
     except Exception:  # noqa: BLE001 - not a project, or a broken config: stay out of the agent's way
+        return 0
+    if _via_plugin() and _wired_elsewhere(agent, cfg.root):
         return 0
     _seen(cfg, agent, event)
     try:

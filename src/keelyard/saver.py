@@ -137,6 +137,12 @@ class ReadCache:
         self._save(d)
         return sha
 
+    def _gain(self, source: str, full: str, sent: str) -> None:
+        from .gain import record
+
+        # a full read is line-numbered: about 6 extra characters per line (the same rule read() uses above)
+        record(self.cfg.state, source, (len(full) + 6 * len(full.splitlines()) + 3) // 4, approx_tokens(sent))
+
     def read(self, file: str, start: int = 1, end: int | None = None, force: bool = False) -> str:
         p = self.resolve(file)
         if not p.is_file():
@@ -155,6 +161,7 @@ class ReadCache:
                         f"({len(text.splitlines())} lines, sha {sha}). Use the copy already in your context, "
                         f"or call again with force=true if it was compacted away.")
                 if len(note) < len(text) + 6 * len(text.splitlines()):  # a tiny file is cheaper to resend than to describe
+                    self._gain("read-skip", text, note)
                     return note
             old = self.blobs / prev["sha"]
             if prev["sha"] != sha and old.exists():
@@ -163,7 +170,9 @@ class ReadCache:
                     f"{file} (your previous read)", f"{file} (now)", n=2))
                 if len(diff) < len(text) * 0.6:
                     self.remember(p, data)
-                    return f"[keelyard] {file} changed since your previous read; diff only:\n{diff}"
+                    out = f"[keelyard] {file} changed since your previous read; diff only:\n{diff}"
+                    self._gain("read-diff", text, out)
+                    return out
         self.remember(p, data)
         lines = text.splitlines()
         stop = len(lines) if end is None else min(end, len(lines))

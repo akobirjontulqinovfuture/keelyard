@@ -42,6 +42,7 @@ everyday:
   risk              risky edits in this session, and the snapshot taken before each one
   watch             live session dashboard: proof, edits, spend, risk, false claims
   budget            token and dollar spend for this session against any cap
+  gain              tokens saved, tests run and "done" claims blocked, counted locally
   ci                markdown proof report for a PR, plus a test-inventory diff against git
 
 more:
@@ -66,6 +67,8 @@ EXAMPLES = {
   keelyard rewind list -i          # browse steps and diffs full-screen
   keelyard rewind show 12          # the diff that step 12 made
   keelyard rewind to 9             # put the files back as they were after step 9
+  keelyard rewind to 9 --dry-run   # show the files it would change, touch nothing
+  keelyard rewind undo             # take back the last rewind
   keelyard rewind fork 9 ../try-b  # copy step 9 into another folder
   keelyard rewind snap             # take a snapshot by hand""",
     "proof": """examples:
@@ -74,6 +77,10 @@ EXAMPLES = {
   keelyard proof check 1 "test_discount_once passes"
   keelyard proof test after
   keelyard proof report            # writes an HTML report""",
+    "gain": """examples:
+  keelyard gain                    # this project: tokens saved, proof, rewind
+  keelyard gain --global           # savings across every project on this machine
+  keelyard gain --json""",
     "run": """examples:
   keelyard run pytest -q
   keelyard run git log --stat
@@ -218,6 +225,8 @@ def _parser() -> argparse.ArgumentParser:
     x.add_argument("step", type=int)
     x = r.add_parser("to", help="restore files to a step (undoable)")
     x.add_argument("step", type=int)
+    x.add_argument("--dry-run", action="store_true", help="show which files would change; touch nothing")
+    r.add_parser("undo", help="take back the last rewind")
     x = r.add_parser("fork", help="copy a step into a new folder")
     x.add_argument("step", type=int)
     x.add_argument("dest", type=Path)
@@ -288,6 +297,8 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--once", action="store_true", help="print one snapshot and exit (default in --json)")
     p.add_argument("--interval", type=float, default=1.0, help="refresh period in seconds (default 1)")
     cmd("budget", "token and dollar spend for this session against any cap")
+    p = cmd("gain", "tokens saved, tests run and \"done\" claims blocked, counted locally")
+    p.add_argument("--global", dest="everywhere", action="store_true", help="savings across every project on this machine")
     p = cmd("ci", "markdown proof report for a PR, plus a test-inventory diff against git")
     p.add_argument("--out", metavar="FILE", help="write the markdown report to this file")
     p.add_argument("--base", metavar="REF", help="git ref to compare tests against (default: PR base or main)")
@@ -757,6 +768,21 @@ def do_rewind(a):
             else:
                 sys.stdout.write(text)
         return 0, {"step": a.step, "files": sh.get(a.step).files, "diff": text}
+    if a.action == "to" and a.dry_run:
+        plan = sh.preview(a.step)
+        if h:
+            ui.heading(f"rewind to #{a.step} would change {len(plan['restore']) + len(plan['remove'])} file(s)", "dry run: nothing touched")
+            for f in plan["restore"]:
+                ui.line("skip", f, "restored", width=0)
+            for f in plan["remove"]:
+                ui.line("warn", f, "removed (created after that step)", width=0)
+            if plan["unsnapshotted"]:
+                ui.out.print(f"  [muted]plus edits made since step #{plan['latest']}; a real rewind snapshots them first, so it stays undoable[/]")
+            ui.out.print(f"  [muted]do it: keelyard rewind to {a.step}[/]")
+        return 0, plan
+    if a.action == "undo":
+        a.step = sh.last_rewind_safety()
+        a.action = "to"
     if a.action in ("to", "recover"):
         res = sh.rewind(a.step) if a.action == "to" else sh.recover()
         if h:
@@ -851,6 +877,39 @@ def do_proof(a):
 
             webbrowser.open(path.as_uri())
     return 0, {"report": str(path)}
+
+
+def do_gain(a):
+    from . import gain, ui
+
+    r = gain.report(_cfg(), everywhere=a.everywhere)
+    if not _human(a):
+        return 0, r
+    tot, today = r["all_time"]["total"], r["today"]["total"]
+    ui.heading("keelyard gain", ("every project on this machine" if a.everywhere else ui.tilde(r["scope"]))
+               + " · tokens are estimates (~4 characters each)")
+    if tot["events"]:
+        ui.line("ok", f"{tot['saved']:,} tokens kept out of context",
+                f"{tot['percent']}% of {tot['before']:,} · today {today['saved']:,}", width=0)
+        for src, b in sorted(r["all_time"]["by_source"].items(), key=lambda kv: -kv[1]["saved"]):
+            ui.out.print(f"      [muted]{gain.SOURCES.get(src, src):<32} {b['events']:>5}×  {b['saved']:>10,}[/]")
+    else:
+        ui.line("skip", "no savings recorded yet", "they appear once an agent works in a keelyard project", width=0)
+    if a.everywhere:
+        for proj, t in r["projects"].items():
+            ui.out.print(f"      [muted]{ui.tilde(proj):<40} {t['saved']:>10,}[/]")
+        return 0, r
+    pf, rw = r["proof"], r["rewind"]
+    if pf["test_runs"] or pf["done_blocked"]:
+        ui.line("ok" if pf["test_runs_passed"] else "warn", f"{pf['test_runs']} test runs recorded",
+                f"{pf['test_runs_passed']} passed · {pf['test_runs_failed']} failed · {pf['sessions']} session(s)", width=0)
+        ui.line("ok" if pf["done_blocked"] else "skip", f"{pf['done_blocked']} \"done\" claims held back until proven",
+                f"{pf['sessions_proven']} session(s) finished with proof", width=0)
+    else:
+        ui.line("skip", "no proof recorded yet", "tests an agent runs show up here", width=0)
+    ui.line("ok" if rw["steps"] else "skip", f"{rw['steps']} steps you can undo",
+            f"{rw['rewinds']} rewind(s) so far · keelyard rewind" if rw["steps"] else "snapshots start with the first edit", width=0)
+    return 0, r
 
 
 def do_run(a):

@@ -358,4 +358,7 @@ def run_filtered(cmd: str, cwd: Path, raw_dir: Path, timeout: int = 900) -> tupl
         return code, raw.rstrip("\n")  # filtering would not save anything once the footer is counted: never add tokens
     raw_dir.mkdir(parents=True, exist_ok=True)
     (raw_dir / h).write_text(raw, encoding="utf-8")
+    from .gain import record
+
+    record(raw_dir.parent, "run", approx_tokens(raw), approx_tokens(small + footer))
     return code, small + footer

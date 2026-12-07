@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "keelyard": {
+      "command": "sh",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/keelyard.sh", "mcp"]
+    }
+  }
+}
