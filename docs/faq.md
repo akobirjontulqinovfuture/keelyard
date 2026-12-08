@@ -149,3 +149,27 @@ token savings are not measured yet. If you only want filters, rtk does that job 
 8-command measurement. See [Reduce Claude Code token usage](how-to/reduce-claude-code-token-usage.md) and
 [keelyard vs rtk](compare/keelyard-vs-rtk.md).
 
+## How do I see how many tokens my coding agent saved?
+
+Run `keelyard gain` in your project. It adds up, on your machine, the estimated tokens keelyard kept out of the
+model's context (filtered shell output, `keelyard run`, skipped repeat reads, and diffs sent instead of rereads),
+today and all time, plus the test runs it recorded, the "done" claims the proof gate held back, and the steps you
+can undo. `--global` covers every project on the machine; `--json` is for scripts. The token numbers are estimates
+(about 4 characters per token), and nothing is sent anywhere. `keelyard gain` is on GitHub `main` (1.3.1); PyPI
+still has 1.2.1, which does not include it. To use it now: `pipx install git+https://github.com/akobirjontulqinovfuture/keelyard`.
+
+## How do I install keelyard as a Claude Code plugin?
+
+Inside Claude Code, run `/plugin marketplace add akobirjontulqinovfuture/keelyard`, then
+`/plugin install keelyard@keelyard`. The plugin registers the same hooks as `keelyard install claude` and the
+keelyard MCP server, adds `/keelyard:gain`, `/keelyard:prove` and `/keelyard:undo`, and writes no files into your
+project except `.keelyard/` (made on the first session in a git repo). It calls the `keelyard` CLI (or `uvx`/`pipx`
+if it is not installed), so install that too. If `keelyard install claude` already wired the project, the plugin
+stays quiet there, so no hook runs twice. Remove it with `/plugin uninstall keelyard@keelyard`.
+See [Claude Code in 2 minutes](claude-code.md).
+
+## Can I preview a rewind before doing it, or undo a rewind?
+
+Yes. `keelyard rewind to <n> --dry-run` lists the files a rewind would restore or remove and touches nothing.
+After a rewind, `keelyard rewind undo` takes that last rewind back: it goes to the snapshot keelyard saved just
+before the rewind. These commands are on GitHub `main` (1.3.1); PyPI still has 1.2.1. See [Rewind](guide/rewind.md).

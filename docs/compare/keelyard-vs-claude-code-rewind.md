@@ -14,8 +14,11 @@ covers shell-made changes, works across Codex and OpenCode, and lives in a separ
 | Subagent edits | Most subagent edits are not restored | Restored if they changed project files that were snapshotted |
 | Other agents | Claude Code only | Claude Code, Codex CLI and OpenCode share one timeline |
 | Your git repo | Not a git history tool | Writes only to `.keelyard/shadow.git`; your `.git` is never touched |
-| Undo the undo | Depends on remaining checkpoints | A rewind first snapshots the current state, so it can be undone |
+| Undo the undo | Depends on remaining checkpoints | A rewind first snapshots the current state, so it can be undone; `keelyard rewind undo` takes the last rewind back |
+| Preview before undoing | Not compared here | `keelyard rewind to <n> --dry-run` lists the files a rewind would restore or remove and touches nothing |
 | Databases, deploys, pushed commits | Not restored | Not restored. Files only; files over 20 MB are skipped |
+
+`rewind undo` and `--dry-run` are on GitHub `main` (1.3.1); PyPI still has 1.2.1, which does not include them.
 
 The Claude Code column follows [Claude Code's checkpointing docs](https://code.claude.com/docs/en/checkpointing).
 Use `/rewind` (or Esc twice) for quick in-session undo, git for real history, and keelyard for the gap between them.
