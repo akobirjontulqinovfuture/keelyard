@@ -34,6 +34,16 @@ Conditions and limits of the OpenCode numbers: one agent (OpenCode 2), one free 
 big part of the saving and means the agent can do less. Uncached input fell less (4.5× and 9.5×), and that is what
 paid models mostly bill. Full data: [Benchmarks](../BENCHMARKS.md).
 
+## How do I see how many tokens keelyard kept out of context?
+
+Run `keelyard gain` in your project. It adds up a local record of the estimated tokens keelyard kept out of the
+model's context (filtered shell output, `keelyard run`, skipped repeat reads, and diffs sent instead of rereads),
+today and all time, plus recorded test runs, "done" claims the proof gate held back, and the steps you can undo.
+`keelyard gain --global` covers every project on the machine; `--json` is for scripts. The token numbers are
+estimates (about 4 characters per token) of what the model would have read versus what it did read. They are your
+own project's count, not a benchmark. `KEELYARD_NO_GAIN=1` turns the record off, and nothing is sent anywhere.
+`keelyard gain` is on GitHub `main` (1.3.1); PyPI still has 1.2.1, which does not include it.
+
 ## How do I reproduce the numbers?
 
 ```bash

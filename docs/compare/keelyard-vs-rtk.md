@@ -14,6 +14,7 @@ keelyard also filters output, and it adds a proof gate and file rewind for Claud
 | Whole-session token savings | Not compared here | Measured on OpenCode 2 only (14.2× and 6.0× on two tasks, 15 October 2026). Claude Code and Codex not measured yet |
 | Test proof / "don't say done yet" | No | Stop hook blocks the finish until a passing run after the last edit |
 | Undo agent edits | No | `keelyard rewind to <n>` from `.keelyard/shadow.git` |
+| Local savings report | Not compared here | `keelyard gain`: estimated tokens kept out of context, recorded test runs, "done" claims held back, undoable steps (GitHub `main`, 1.3.1; not in PyPI 1.2.1) |
 
 The 8-command numbers are our measurement, reported in [Landscape](../landscape.md) and [Alternatives](../alternatives.md).
 They are not rtk's own claim, and they are not averages over users. On that corpus rtk was slightly tighter. You can

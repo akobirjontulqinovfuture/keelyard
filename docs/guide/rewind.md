@@ -16,8 +16,20 @@ keelyard rewind snap         # snapshot now
 ![rewind](../img/cli-rewind.png)
 
 `rewind to` takes a snapshot of the current state first and prints its number. To undo the rewind,
-rewind to that number. Files that were created after the target step are removed. Files that were
-deleted are restored.
+run `keelyard rewind undo`, or rewind to that number. Files that were created after the target step are
+removed. Files that were deleted are restored.
+
+## Preview a rewind, and undo a rewind
+
+```bash
+keelyard rewind to 9 --dry-run   # list the files it would restore or remove; touch nothing
+keelyard rewind undo             # take back the last rewind
+```
+
+`--dry-run` also says if files changed since the latest snapshot; a real rewind snapshots those first, so it
+stays undoable. `rewind undo` and `rewind to <n> --dry-run` are on GitHub `main` (1.3.1); PyPI still has
+1.2.1, which does not include them. In Claude Code, the plugin's `/keelyard:undo` shows the preview and asks
+before it rewinds.
 
 ## Timeline browser
 

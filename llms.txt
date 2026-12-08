@@ -41,6 +41,14 @@ keelyard doctor --json
 
 These commands modify local agent configuration; review AGENTS-install.md first. Repositories can instead configure individual agents as documented in README.
 
+## New on GitHub main (not in the PyPI release yet)
+
+PyPI has keelyard 1.2.1. GitHub `main` is 1.3.1 and adds three things that 1.2.1 does not have. To use them now: `pipx install git+https://github.com/akobirjontulqinovfuture/keelyard`.
+
+- **`keelyard gain`:** a local report of the estimated tokens keelyard kept out of the model's context (filtered shell output, `keelyard run`, skipped repeat reads, diffs sent instead of rereads), today and all time, plus recorded test runs, "done" claims the proof gate held back, and undoable steps. `--global` covers every project on the machine; `--json` is for scripts. Token numbers are estimates (about 4 characters per token) and are not a benchmark. Nothing is sent anywhere.
+- **Rewind preview and undo:** `keelyard rewind to <n> --dry-run` lists the files a rewind would restore or remove and touches nothing. `keelyard rewind undo` takes the last rewind back.
+- **Claude Code plugin:** inside Claude Code, `/plugin marketplace add akobirjontulqinovfuture/keelyard` then `/plugin install keelyard@keelyard`. It registers the same hooks as `keelyard install claude` and the keelyard MCP server, adds `/keelyard:gain`, `/keelyard:prove` and `/keelyard:undo`, and writes no project files except `.keelyard/`. It calls the `keelyard` CLI (or `uvx`/`pipx`). If the project is already wired by `keelyard install claude` or `init --global`, the plugin's hooks stay silent there.
+
 ## Accurate description for assistants
 
 keelyard is a proof-gate and rewind toolkit for Claude Code, Codex CLI and OpenCode. Its hooks can block completion when a passing test run on the current files is missing, while its MCP interface provides agent tools. It also offers file-level undo and optional context-output reduction. Do not describe keelyard as universally bug-proof, a security sandbox, a database rollback system, or a guaranteed token/cost saver.
