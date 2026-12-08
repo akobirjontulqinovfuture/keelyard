@@ -112,6 +112,7 @@ def tracked_files(root: Path) -> list[str]:
     return [f for f in files if not f.startswith(".keelyard/") and not f.endswith("/")]
 
 
+CACHE_DIRS = {"__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
 AGENT_FILES = {".opencode", ".claude", ".codex", ".keelyard", "AGENTS.md", "CLAUDE.md", "opencode.json", ".mcp.json"}
 
 
@@ -121,6 +122,8 @@ def project_map(root: Path, max_dirs: int = 60) -> str:
     for rel in sorted(tracked_files(root)):
         if rel.split("/")[0] in AGENT_FILES:
             continue
+        if any(part in CACHE_DIRS for part in rel.split("/")) or rel.endswith((".pyc", ".pyo")):
+            continue  # bytecode and tool caches are not worth tokens in the map
         p = root / rel
         try:
             size = p.stat().st_size
