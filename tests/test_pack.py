@@ -251,6 +251,31 @@ def test_doctor_warns_if_stdio_mcp_command_is_missing(project, monkeypatch):
     assert "npm install -g @tobilu/qmd" in detail
 
 
+def test_doctor_warns_when_one_skill_sits_in_two_folders(project, capsys):
+    from keelyard.cli import main
+
+    for folder in (".claude/skills/x", ".opencode/skills/x"):
+        (project / folder).mkdir(parents=True)
+        (project / folder / "SKILL.md").write_text("---\nname: x\n---\n")
+    (project / ".opencode" / "plugins").mkdir(parents=True)
+    (project / ".opencode" / "plugins" / "keelyard.js").write_text("// keelyard\n")
+    main(["doctor", "--json"])  # exit code depends on this machine's optional deps; the rows are what matter
+    checks = json.loads(capsys.readouterr().out)["checks"]
+    [row] = [c for c in checks if c["check"] == "x" and c["state"] == "warn"]
+    assert ".claude/skills" in row["detail"] and ".opencode/skills" in row["detail"]
+
+
+def test_doctor_skips_duplicate_check_without_opencode(project, capsys):
+    from keelyard.cli import main
+
+    for folder in (".claude/skills/x", ".agents/skills/x"):  # claude + codex: one copy per agent, not a warning
+        (project / folder).mkdir(parents=True)
+        (project / folder / "SKILL.md").write_text("---\nname: x\n---\n")
+    main(["doctor", "--json"])
+    checks = json.loads(capsys.readouterr().out)["checks"]
+    assert not [c for c in checks if c["check"] == "x" and c["state"] == "warn"]
+
+
 def test_doctor_ignores_stdio_command_for_skills_only(project, monkeypatch):
     pack.add("qmd", project, ["codex"], mcp=False)
     monkeypatch.setattr(pack.shutil, "which", lambda command: None)

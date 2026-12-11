@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Doctor flags duplicate skills.** When OpenCode is wired, `keelyard doctor` warns when the same skill (a folder with a
+  `SKILL.md`) sits in more than one of `.claude/skills`, `.agents/skills` and `.opencode/skills`, since OpenCode would load it twice.
 - **`keelyard gain`.** One command shows what keelyard did in this project: estimated tokens kept out of the model's
   context (filtered shell output, `keelyard run`, skipped repeat reads, diffs sent instead of rereads), today and all
   time, plus recorded test runs, "done" claims held back by the proof gate, and undoable steps. `--global` adds up every
