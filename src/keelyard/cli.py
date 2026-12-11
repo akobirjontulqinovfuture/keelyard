@@ -486,6 +486,25 @@ def _addon_checks(root: Path) -> list[tuple[str, str, str, str]]:
         return [("add-ons", "warn", "pack.json", f"{e}. Hint: keelyard remove <name>, or delete .keelyard/pack.json")]
 
 
+def _duplicate_skill_checks(root: Path) -> list[tuple[str, str, str, str]]:
+    """Warn when one skill sits in two or more skill folders. Only OpenCode reads all three, so only warn when it is wired:
+    otherwise each agent loads one copy (a Claude + Codex install is expected to have both folders)."""
+    from . import pack
+    from .adapters.install import installed
+
+    if not installed("opencode", root):
+        return []
+    where: dict[str, list[str]] = {}
+    for folder in dict.fromkeys(pack.SKILL_DIRS.values()):
+        base = root / folder
+        if not base.is_dir():
+            continue
+        for skill in sorted(p.name for p in base.iterdir() if (p / "SKILL.md").is_file()):
+            where.setdefault(skill, []).append(folder)
+    return [("add-ons", "warn", name, "same skill in " + ", ".join(folders) + ". Hint: keep one copy and delete the others")
+            for name, folders in sorted(where.items()) if len(folders) > 1]
+
+
 def _checks() -> list[tuple[str, str, str, str]]:
     """(section, state, label, detail)."""
     import importlib.util
@@ -583,6 +602,7 @@ def _checks() -> list[tuple[str, str, str, str]]:
             rows.append(("agents", "skip", x, "not installed"))
     rows.extend(_skill_checks(root))
     rows.extend(_addon_checks(root))
+    rows.extend(_duplicate_skill_checks(root))
     return rows
 
 
