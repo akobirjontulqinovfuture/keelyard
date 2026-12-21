@@ -173,3 +173,7 @@ See [Claude Code in 2 minutes](claude-code.md).
 Yes. `keelyard rewind to <n> --dry-run` lists the files a rewind would restore or remove and touches nothing.
 After a rewind, `keelyard rewind undo` takes that last rewind back: it goes to the snapshot keelyard saved just
 before the rewind. These commands are on GitHub `main` (1.3.1); PyPI still has 1.2.1. See [Rewind](guide/rewind.md).
+
+## What are the /keesite and /keepromo slash commands?
+
+`keelyard install` copies two skills that ship with keelyard into the agent's slash-command folder: Claude Code `.claude/commands/<name>.md`, Codex `.codex/prompts/<name>.md`, and OpenCode `.opencode/command/<name>.md`. With `--global`, they go in the user-level command folders instead. `/keesite` asks the agent to build a website for the current project from facts in the repo. `/keepromo` asks the agent to make a 16:9 promo ad and short 9:16 vertical stories for the current project, also from project facts only. `keelyard uninstall` removes those copies and restores a file that was already there, unless the user edited it. `keelyard doctor` reports each command. These commands are on GitHub `main`; PyPI still has 1.2.1.
