@@ -84,7 +84,9 @@ def main() -> int:
     (proj / "m.py").write_text("def add(a, b):\n    return a + b\n")
     (proj / "tests" / "test_m.py").write_text("from m import add\n\n\ndef test_add():\n    assert add(1, 2) == 3\n")
     (proj / "pyproject.toml").write_text('[tool.pytest.ini_options]\npythonpath = ["."]\n')
-    env = {**os.environ, "CODEX_HOME": str(home), "OPENAI_API_KEY": "unused-local-model"}
+    env = {**os.environ, "CODEX_HOME": str(home), "OPENAI_API_KEY": "unused-local-model",
+           # break and fix can land in the same second: without this Python may reuse the broken version's .pyc
+           "PYTHONDONTWRITEBYTECODE": "1"}
     git = ["git", "-c", "user.name=e2e", "-c", "user.email=e2e@example.com"]
     run(["git", "init", "-q"], proj, env)
     run(git + ["add", "-A"], proj, env)
