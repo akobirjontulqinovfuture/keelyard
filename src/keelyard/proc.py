@@ -6,6 +6,7 @@ import os
 import shlex
 import signal
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -27,13 +28,13 @@ def join_cmd(argv: list[str]) -> str:
 def run_limited(cmd: str, cwd: Path, timeout: float) -> tuple[int, str]:
     """Run a command and, on timeout, stop everything it started: a test runner's children would otherwise keep the
     pipe open and the caller waiting. Raises subprocess.TimeoutExpired with the output so far."""
-    group: dict = {} if os.name == "nt" else {"start_new_session": True}
+    group: dict = {} if sys.platform == "win32" else {"start_new_session": True}
     p = subprocess.Popen(split_cmd(cmd), cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                          encoding="utf-8", errors="replace", **group)
     try:
         out, err = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired as e:
-        if os.name == "nt":
+        if sys.platform == "win32":
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
         else:
             try:
