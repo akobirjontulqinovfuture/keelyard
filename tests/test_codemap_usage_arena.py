@@ -109,3 +109,18 @@ cmd = ["definitely-not-installed-agent"]
     html = (out / "report.html").read_text()
     assert "100%" in html and "n/a" in html and "discount" in html
     assert (repo / "cart.py").read_text().endswith("sum(p)\n")  # template untouched
+
+
+def test_project_map_skips_bytecode_caches(project):
+    (project / "__pycache__").mkdir()
+    (project / "__pycache__" / "app.cpython-313.pyc").write_bytes(b"\0" * 40)
+    out = codemap.project_map(project)
+    assert "__pycache__" not in out and ".pyc" not in out, out
+    assert "app.py" in out
+
+
+def test_project_map_keeps_tracked_build_dirs(project):
+    (project / "build").mkdir()
+    (project / "build" / "gen.py").write_text("def gen():\n    return 1\n")
+    out = codemap.project_map(project)
+    assert "build/ (1): gen.py" in out, out
