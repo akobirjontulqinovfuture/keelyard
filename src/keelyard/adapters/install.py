@@ -17,6 +17,7 @@ CLAUDE_EVENTS = {
     "PreCompact": None,
     "PreToolUse": "Read|Bash|Edit|Write|MultiEdit",  # dedupe reads, snapshot before destructive commands, nudges
     "PostToolUse": "Write|Edit|MultiEdit|NotebookEdit|Bash|Read",  # Bash: snapshot + output filter
+    "PostToolUseFailure": "Bash",  # a command that exits non-zero fires this one instead of PostToolUse
     "Stop": None,
 }
 CODEX_EVENTS = {
@@ -130,6 +131,21 @@ def installed(agent: str, root: Path) -> bool:
     except OSError:
         return False
     return "keelyard" in text and " hook " in text
+
+
+def missing_claude_events(root: Path) -> list[str]:
+    """Hook events this version needs that an older `keelyard install claude` did not write."""
+    out = None
+    for path in (root / ".claude" / "settings.json", global_paths()["claude_settings"]):
+        try:
+            hooks = _read_json(path).get("hooks") or {}
+            wired = {e for e, groups in hooks.items()
+                     if any(_is_ours(h.get("command", "")) for g in groups for h in g.get("hooks", []))}
+        except (InstallError, OSError, AttributeError, TypeError):
+            continue
+        if wired:
+            out = (out or set()) | wired
+    return [] if out is None else [e for e in CLAUDE_EVENTS if e not in out]
 
 
 START, END = "<!-- keelyard:start -->", "<!-- keelyard:end -->"

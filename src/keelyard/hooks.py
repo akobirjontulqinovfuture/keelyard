@@ -363,6 +363,21 @@ def handle(event: str, payload: dict, cfg: config.Config) -> dict | None:
             out = _merge(out, _auto_test(cfg, sid, resp))
         return out
 
+    if event == "PostToolUseFailure":
+        # Claude Code sends this instead of PostToolUse when a command exits non-zero. Without it a red test run,
+        # and any edit made by the same command (`sed ... && pytest`), would be invisible to the gate.
+        if tool not in SHELL_TOOLS:
+            return None
+        if rew["enabled"] and tool in rew["snapshot_tools"]:
+            Shadow(cfg).snapshot(tool=tool, session=sid)  # first: the failing run below is on these files
+        if payload.get("is_interrupt"):
+            return None  # stopped by the user: says nothing about the tests
+        error = str(payload.get("error") or "")
+        m = re.match(r"Exit code (\d+)", error)
+        pf = Proof(cfg, sid)
+        hint = pf.repeat_hint(pf.record_shell_run(str(tin.get("command") or ""), error, (int(m[1]) if m else 0) or 1))
+        return _ctx(event, hint) if hint else None
+
     if event == "Stop":
         if rew["enabled"]:
             Shadow(cfg).snapshot(tool="stop", session=sid)

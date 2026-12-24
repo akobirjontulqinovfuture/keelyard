@@ -492,7 +492,7 @@ def _checks() -> list[tuple[str, str, str, str]]:
     import shutil
     import subprocess
 
-    from .adapters.install import AGENTS, detect, installed
+    from .adapters.install import AGENTS, detect, installed, missing_claude_events
 
     rows = []
     v = sys.version_info
@@ -581,6 +581,10 @@ def _checks() -> list[tuple[str, str, str, str]]:
             rows.append(("agents", "warn", x, f"installed but not wired. Hint: keelyard install {x}"))
         else:
             rows.append(("agents", "skip", x, "not installed"))
+    gone = missing_claude_events(root)
+    if gone:
+        rows.append(("agents", "warn", "claude hooks", f"wired by an older keelyard, missing {', '.join(gone)}. "
+                     "Hint: rerun `keelyard install claude` (or `keelyard init --global`)"))
     rows.extend(_skill_checks(root))
     rows.extend(_addon_checks(root))
     return rows

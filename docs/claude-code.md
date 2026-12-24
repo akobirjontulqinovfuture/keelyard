@@ -27,7 +27,7 @@ This writes:
 
 | File | What it holds |
 |---|---|
-| `.claude/settings.json` | hooks `SessionStart`, `UserPromptSubmit`, `PreCompact`, `PreToolUse`, `PostToolUse`, `Stop` → `keelyard hook claude <event>`; lean preset also sets `env` (capped tool output, no extra model calls) |
+| `.claude/settings.json` | hooks `SessionStart`, `UserPromptSubmit`, `PreCompact`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Stop` → `keelyard hook claude <event>`; lean preset also sets `env` (capped tool output, no extra model calls) |
 | `.mcp.json` | `mcpServers.keelyard` → `keelyard mcp` (project scope) |
 | `CLAUDE.md` | a short block between `<!-- keelyard:start -->` and `<!-- keelyard:end -->` |
 | `.claude/skills/keelyard/` | a keelyard skill |
@@ -45,7 +45,7 @@ Originals are kept, and `keelyard uninstall claude` restores them. For every pro
 ```
 
 The plugin (in [`plugins/keelyard`](https://github.com/akobirjontulqinovfuture/keelyard/tree/main/plugins/keelyard))
-registers the same six hooks and the MCP server, and adds `/keelyard:gain`, `/keelyard:prove` and `/keelyard:undo`.
+registers the same seven hooks and the MCP server, and adds `/keelyard:gain`, `/keelyard:prove` and `/keelyard:undo`.
 It writes no files into your project except `.keelyard/` (config and snapshots, made on the first session in a git
 repo). Its hooks call `scripts/keelyard.sh`, which runs the installed `keelyard`, else `uvx keelyard`, else
 `pipx run keelyard`; with none of them it prints how to install keelyard and lets the session continue.

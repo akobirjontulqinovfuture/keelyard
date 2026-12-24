@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Proof gate, Claude Code: failed commands now count.** Claude Code reports a command that exits non-zero through
+  `PostToolUseFailure`, which keelyard did not listen to. So a red test run was never recorded, and an agent that edited
+  and tested in one command (`sed ... && pytest`) could break the code, see the tests fail and still finish with "Done".
+  Both the edit and the failing run are now recorded and hold the gate. **Already installed? Rerun
+  `keelyard install claude` (or `keelyard init --global`)**; `keelyard doctor` warns until you do.
 - **`keelyard gain`.** One command shows what keelyard did in this project: estimated tokens kept out of the model's
   context (filtered shell output, `keelyard run`, skipped repeat reads, diffs sent instead of rereads), today and all
   time, plus recorded test runs, "done" claims held back by the proof gate, and undoable steps. `--global` adds up every

@@ -95,3 +95,20 @@ def test_terse_rule_is_short():
     from keelyard.adapters.install import _guide
 
     assert len(_guide("terse.md")) // 4 <= 40  # measured to save more output tokens than it costs (bench/terse.py)
+
+
+def test_doctor_flags_claude_hooks_from_an_older_keelyard(project, capsys):
+    from keelyard.adapters.install import install, missing_claude_events
+    from keelyard.cli import main
+
+    assert missing_claude_events(project) == []  # not wired at all: nothing to flag
+    install("claude", project)
+    assert missing_claude_events(project) == []
+    path = project / ".claude" / "settings.json"
+    data = json.loads(path.read_text())
+    del data["hooks"]["PostToolUseFailure"]
+    path.write_text(json.dumps(data))
+    assert missing_claude_events(project) == ["PostToolUseFailure"]
+    main(["doctor", "--json"])
+    checks = json.loads(capsys.readouterr().out)["checks"]
+    assert [c for c in checks if c["check"] == "claude hooks" and "PostToolUseFailure" in c["detail"]]
