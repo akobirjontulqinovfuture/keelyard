@@ -18,7 +18,7 @@ covers shell-made changes, works across Codex and OpenCode, and lives in a separ
 | Preview before undoing | Not compared here | `keelyard rewind to <n> --dry-run` lists the files a rewind would restore or remove and touches nothing |
 | Databases, deploys, pushed commits | Not restored | Not restored. Files only; files over 20 MB are skipped |
 
-`rewind undo` and `--dry-run` are on GitHub `main` (1.3.1); PyPI still has 1.2.1, which does not include them.
+`rewind undo` and `--dry-run` need keelyard 1.4.0 or later.
 
 The Claude Code column follows [Claude Code's checkpointing docs](https://code.claude.com/docs/en/checkpointing).
 Use `/rewind` (or Esc twice) for quick in-session undo, git for real history, and keelyard for the gap between them.

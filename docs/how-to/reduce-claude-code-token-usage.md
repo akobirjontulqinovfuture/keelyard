@@ -42,7 +42,7 @@ today and all time, plus recorded test runs, "done" claims the proof gate held b
 `keelyard gain --global` covers every project on the machine; `--json` is for scripts. The token numbers are
 estimates (about 4 characters per token) of what the model would have read versus what it did read. They are your
 own project's count, not a benchmark. `KEELYARD_NO_GAIN=1` turns the record off, and nothing is sent anywhere.
-`keelyard gain` is on GitHub `main` (1.3.1); PyPI still has 1.2.1, which does not include it.
+`keelyard gain` needs keelyard 1.4.0 or later.
 
 ## How do I reproduce the numbers?
 

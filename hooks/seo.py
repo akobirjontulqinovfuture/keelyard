@@ -76,7 +76,7 @@ APP = {
 
 
 def _howto(markdown, name, description, url):
-    fence = re.search(r"```(?:bash)?\n(.*?)```", markdown, re.S)
+    fence = re.search(r"^```bash\n(.*?)^```", markdown, re.S | re.M)  # shell steps only, never a script or JSON block
     steps = []
     if fence:
         for i, line in enumerate(fence.group(1).splitlines(), 1):
@@ -92,7 +92,8 @@ def _howto(markdown, name, description, url):
 
 def on_page_markdown(markdown, page, config, files):
     src = page.file.src_uri
-    page.meta.setdefault("description", DESCRIPTIONS.get(src, config["site_description"]))
+    # the theme puts this in content="..." unescaped: a double quote would cut the description short
+    page.meta["description"] = (page.meta.get("description") or DESCRIPTIONS.get(src, config["site_description"])).replace('"', "'")
     if src == "index.md":
         version = re.search(r'^version = "([^"]+)"', (Path(config["docs_dir"]).parent / "pyproject.toml")
                             .read_text(encoding="utf-8"), re.M)
@@ -109,7 +110,7 @@ def on_page_markdown(markdown, page, config, files):
             {"@type": "Question", "name": q.strip(),
              "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"\s+", " ", a).strip()}} for q, a in qa]}
         if src.startswith("how-to/"):
-            how = _howto(markdown, page.title or src, DESCRIPTIONS.get(src, ""),
+            how = _howto(markdown, page.title or src, page.meta["description"],
                          f"{config['site_url']}{_url(src)}")
             page.meta["jsonld"] = json.dumps({"@context": "https://schema.org", "@graph": [how, faq]} if how else faq)
         else:

@@ -155,8 +155,8 @@ Run `keelyard gain` in your project. It adds up, on your machine, the estimated 
 model's context (filtered shell output, `keelyard run`, skipped repeat reads, and diffs sent instead of rereads),
 today and all time, plus the test runs it recorded, the "done" claims the proof gate held back, and the steps you
 can undo. `--global` covers every project on the machine; `--json` is for scripts. The token numbers are estimates
-(about 4 characters per token), and nothing is sent anywhere. `keelyard gain` is on GitHub `main` (1.3.1); PyPI
-still has 1.2.1, which does not include it. To use it now: `pipx install git+https://github.com/akobirjontulqinovfuture/keelyard`.
+(about 4 characters per token), and nothing is sent anywhere. `keelyard gain` needs keelyard
+1.4.0 or later (`pipx upgrade keelyard`).
 
 ## How do I install keelyard as a Claude Code plugin?
 
@@ -172,8 +172,8 @@ See [Claude Code in 2 minutes](claude-code.md).
 
 Yes. `keelyard rewind to <n> --dry-run` lists the files a rewind would restore or remove and touches nothing.
 After a rewind, `keelyard rewind undo` takes that last rewind back: it goes to the snapshot keelyard saved just
-before the rewind. These commands are on GitHub `main` (1.3.1); PyPI still has 1.2.1. See [Rewind](guide/rewind.md).
+before the rewind. They need keelyard 1.4.0 or later. See [Rewind](guide/rewind.md).
 
 ## What are the /keesite and /keepromo slash commands?
 
-`keelyard install` copies two skills that ship with keelyard into the agent's slash-command folder: Claude Code `.claude/commands/<name>.md`, Codex `.codex/prompts/<name>.md`, and OpenCode `.opencode/command/<name>.md`. With `--global`, they go in the user-level command folders instead. `/keesite` asks the agent to build a website for the current project from facts in the repo. `/keepromo` asks the agent to make a 16:9 promo ad and short 9:16 vertical stories for the current project, also from project facts only. `keelyard uninstall` removes those copies and restores a file that was already there, unless the user edited it. `keelyard doctor` reports each command. These commands are on GitHub `main`; PyPI still has 1.2.1.
+`keelyard install` copies two skills that ship with keelyard into the agent's slash-command folder: Claude Code `.claude/commands/<name>.md`, Codex `.codex/prompts/<name>.md`, and OpenCode `.opencode/command/<name>.md`. With `--global`, they go in the user-level command folders instead. `/keesite` asks the agent to build a website for the current project from facts in the repo. `/keepromo` asks the agent to make a 16:9 promo ad and short 9:16 vertical stories for the current project, also from project facts only. `keelyard uninstall` removes those copies and restores a file that was already there, unless the user edited it. `keelyard doctor` reports each command.

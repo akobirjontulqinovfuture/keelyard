@@ -27,8 +27,8 @@ keelyard rewind undo             # take back the last rewind
 ```
 
 `--dry-run` also says if files changed since the latest snapshot; a real rewind snapshots those first, so it
-stays undoable. `rewind undo` and `rewind to <n> --dry-run` are on GitHub `main` (1.3.1); PyPI still has
-1.2.1, which does not include them. In Claude Code, the plugin's `/keelyard:undo` shows the preview and asks
+stays undoable. `rewind undo` and `rewind to <n> --dry-run` need keelyard
+1.4.0 or later. In Claude Code, the plugin's `/keelyard:undo` shows the preview and asks
 before it rewinds.
 
 ## Timeline browser

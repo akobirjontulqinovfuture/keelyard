@@ -77,23 +77,35 @@ keelyard'ga birinchi PR qilmoqchimisan? "good first issue" belgili vazifalar tay
 github.com/akobirjontulqinovfuture/keelyard/issues
 ```
 
-## 4. dev.to qoralamasi (inglizcha, e'lon qilinmagan)
+## 4. dev.to qoralamasi (inglizcha, e'lon qilinmagan; 1.4.0 PyPI'ga chiqqandan keyin)
 
-Sarlavha: **I made my AI coding agent prove its work before saying "done"**
+Teglar: claudecode, ai, testing, opensource. Canonical URL: how-to/claude-code-stop-hook-run-tests sahifasi.
 
-Reja:
-1. Muammo: agent testni o'chirib "all tests pass" deganini ko'rganim (screenshot).
-2. Yechim: proof gate, rewind, output filter. Har biri uchun 1 ta kichik kod blok.
-3. Raqamlar: `bench/overhead.json` dan jadval (overhead 2,103 token, 8 buyruqda 50,621 tejash, 4 buyruqda o'zini oqlaydi). "O'lchangan, real sessiya jami emas" degan ogohlantirish bilan.
-4. Add-onlar: `keelyard add`, litsenziyaga hurmat, nega siqish faqat 0.4% (skill'lar allaqachon ixcham; asosiy tejash: skill faqat kerak bo'lganda yuklanadi).
-5. Qanday sinab ko'rish: `pipx install keelyard && keelyard init && keelyard selftest`.
-Teglar: ai, claude, opensource, python.
+**Your Claude Code hook never sees a failing test. Mine didn't either.**
+
+I maintain keelyard, an open-source tool that stops coding agents from saying "done" until the tests pass. This week
+one scheduled CI run failed, then I could not reproduce it. Chasing it turned up a hole in my own gate.
+
+The agent ran one command: `sed ... && pytest`. The edit broke the code, the tests failed, the agent said "Done." And
+my gate let it through, because as far as it knew nothing had happened.
+
+The reason: for a Bash command that exits non-zero, Claude Code does not send `PostToolUse`. It sends
+`PostToolUseFailure`, with the output in `error` instead of `tool_response` (seen on 2.1.358). My hook listened only to
+`PostToolUse`. So every red test run, the one thing a test gate exists to see, was invisible.
+
+If you record test runs in a hook, register both events with the same matcher. And test your gate with a run that
+fails, not only with one that passes.
+
+If you only want the simple version, here is a tested Stop hook and what it misses: (havola)
+
+If you want deleted-test detection, undo for any step, and the same thing on Codex and OpenCode:
+`pipx install keelyard && keelyard init`. Apache-2.0, local, no telemetry. If it wrongly blocks you, open an issue.
 
 ## 5. Reddit qoralamalari (e'lon qilinmagan)
 
 Har bir subreddit qoidasini avval o'qish; o'z loyihasini reklama qilish qoidasiga rioya qilish; bir kunda bittadan ko'p emas.
 
-- **r/ClaudeAI**: "Claude Code kept saying 'done' with failing tests, so I built a proof gate (open source)". Matn: muammo, 3 ta funksiya, o'lchangan raqamlar, cheklovlar, havola oxirida.
+- **r/ClaudeAI**: "PSA: Claude Code hooks don't get PostToolUse for a failing Bash command, so test gates can miss red runs". Matn: muammo, 3 ta funksiya, o'lchangan raqamlar, cheklovlar, havola oxirida.
 - **r/ChatGPTCoding** (Codex uchun): "Undo any Codex step without git commits". Rewind'ga urg'u, 20 soniyalik GIF.
 - **r/opensource**: litsenziyaga hurmat bilan add-on tizimi haqida: qanday qilib MIT/Apache skill'lar attributsiya bilan, litsenziyasizlari faqat havola bilan.
 

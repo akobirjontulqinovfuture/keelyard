@@ -96,3 +96,45 @@ def test_codex_shell_test_run_opens_the_gate(cfg, project):
     runs = [r for r in Proof(cfg, "s1").load().test_runs if r["source"] == "shell"]
     assert [r["exit"] for r in runs] == [0]
     assert hooks.handle("Stop", claude("Stop", stop_hook_active=True), cfg) is None
+
+
+def _failed(command, error):
+    """What Claude Code 2.1.358 sends when a command exits non-zero: no tool_response, the output is in `error`."""
+    return claude("PostToolUseFailure", tool_name="Bash", tool_input={"command": command}, error=error)
+
+
+RED = "Exit code 1\nF    [100%]\nFAILED tests/test_app.py::test_add - assert -1 == 3\n1 failed in 0.02s"
+
+
+def test_edit_and_failing_test_in_one_command_hold_the_gate(cfg, project):
+    hooks.handle("SessionStart", claude("SessionStart"), cfg)
+    (project / "app.py").write_text("def add(a, b):\n    return a - b\n")
+    hooks.handle("PostToolUseFailure", _failed("sed -i 's/+/-/' app.py && pytest -q", RED), cfg)
+    out = hooks.handle("Stop", claude("Stop"), cfg)
+    assert out["decision"] == "block" and "No test run" not in out["reason"]
+    assert [(t["phase"], t["exit"]) for t in Proof(cfg, "s1").load().test_runs] == [("after", 1)]
+
+
+def test_red_run_after_a_green_one_reopens_the_proof(cfg, project):
+    hooks.handle("SessionStart", claude("SessionStart"), cfg)
+    (project / "app.py").write_text("def add(a, b):\n    return b + a\n")
+    hooks.handle("PostToolUse", claude("PostToolUse", tool_name="Edit", tool_input={"file_path": "app.py"}), cfg)
+    hooks.handle("PostToolUse", claude("PostToolUse", tool_name="Bash", tool_input={"command": "pytest -q"},
+                                       tool_response={"stdout": "1 passed in 0.01s", "stderr": ""}), cfg)
+    assert Proof(cfg, "s1").missing() == []
+    hooks.handle("PostToolUseFailure", _failed("pytest -q", RED), cfg)
+    assert hooks.handle("Stop", claude("Stop"), cfg)["decision"] == "block"
+
+
+def test_failed_command_is_red_even_if_its_output_looks_green(cfg, project):
+    hooks.handle("SessionStart", claude("SessionStart"), cfg)
+    hooks.handle("PostToolUseFailure", _failed("pytest -q --cov-fail-under=90", "Exit code 2\n5 passed in 0.1s"), cfg)
+    assert [t["exit"] for t in Proof(cfg, "s1").load().test_runs] == [2]
+
+
+def test_interrupted_or_unrelated_failures_are_not_test_runs(cfg, project):
+    hooks.handle("SessionStart", claude("SessionStart"), cfg)
+    hooks.handle("PostToolUseFailure", {**_failed("pytest -q", "interrupted"), "is_interrupt": True}, cfg)
+    hooks.handle("PostToolUseFailure", _failed("ls nope", "Exit code 2\nls: nope: No such file"), cfg)
+    hooks.handle("PostToolUseFailure", claude("PostToolUseFailure", tool_name="Read", tool_input={}, error="x"), cfg)
+    assert Proof(cfg, "s1").load().test_runs == []

@@ -25,7 +25,7 @@ Tests must pass before Claude Code, Codex or OpenCode can stop. Any agent step i
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/akobirjontulqinovfuture/keelyard/badge)](https://scorecard.dev/viewer/?uri=github.com/akobirjontulqinovfuture/keelyard)
 [![License](https://img.shields.io/badge/license-Apache--2.0-111111)](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/LICENSE)
 
-[Quickstart](#quickstart-30-seconds) · [Numbers](#measured-results-and-their-limits) · [Add-ons](#add-ons-opt-in) · [FAQ](#faq) · [What it does](#what-it-does) · [Docs](https://akobirjontulqinovfuture.github.io/keelyard/) · [FAQ](https://akobirjontulqinovfuture.github.io/keelyard/faq/) · [Benchmarks](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/BENCHMARKS.md) · [Roadmap](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/ROADMAP.md)
+[Quickstart](#quickstart-30-seconds) · [Numbers](#measured-results-and-their-limits) · [Add-ons](#add-ons-opt-in) · [What it does](#what-it-does) · [Docs](https://akobirjontulqinovfuture.github.io/keelyard/) · [FAQ](https://akobirjontulqinovfuture.github.io/keelyard/faq/) · [Benchmarks](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/BENCHMARKS.md) · [Roadmap](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/ROADMAP.md)
 
 <img src="https://raw.githubusercontent.com/akobirjontulqinovfuture/keelyard/main/docs/img/hero.gif" alt="keelyard in a terminal: init, the proof gate stopping an agent that deleted tests, rewind, then proven" width="760">
 
@@ -43,6 +43,7 @@ and trims noisy tool output so sessions use fewer tokens. It runs locally, with 
 
 **Common questions:** [roll back Claude Code or Codex changes](https://akobirjontulqinovfuture.github.io/keelyard/how-to/roll-back-claude-code-codex-changes/) ·
 [make Claude Code run tests before saying done](https://akobirjontulqinovfuture.github.io/keelyard/how-to/make-claude-code-run-tests-before-done/) ·
+[write a Claude Code Stop hook that runs your tests](https://akobirjontulqinovfuture.github.io/keelyard/how-to/claude-code-stop-hook-run-tests/) ·
 [undo agent edits without a git commit](https://akobirjontulqinovfuture.github.io/keelyard/how-to/undo-ai-coding-agent-edits/) ·
 [reduce Claude Code token usage](https://akobirjontulqinovfuture.github.io/keelyard/how-to/reduce-claude-code-token-usage/) ·
 [vs Claude Code /rewind](https://akobirjontulqinovfuture.github.io/keelyard/compare/keelyard-vs-claude-code-rewind/) ·
@@ -102,7 +103,7 @@ binary, a local scripted model, no API key, run in CI on every push.
 **[Codex in 2 minutes →](https://akobirjontulqinovfuture.github.io/keelyard/codex/)**
 
 **Works with Claude Code:** `keelyard init --agent claude` writes `.claude/settings.json` hooks, `.mcp.json` and a
-CLAUDE.md block. Checked on Claude Code 2.1.197 by [`scripts/claude_e2e.py`](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/scripts/claude_e2e.py) in CI on every push, no API key. **[Claude Code in 2 minutes →](https://akobirjontulqinovfuture.github.io/keelyard/claude-code/)** (OpenCode works too)
+CLAUDE.md block. Checked on Claude Code 2.1.358 by [`scripts/claude_e2e.py`](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/scripts/claude_e2e.py) in CI on every push, no API key. **[Claude Code in 2 minutes →](https://akobirjontulqinovfuture.github.io/keelyard/claude-code/)** (OpenCode works too)
 
 
 <!-- agent-install:start -->

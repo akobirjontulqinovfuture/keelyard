@@ -7,7 +7,6 @@ commands are what the agents call and are not meant for people.
 from __future__ import annotations
 
 import argparse
-import asyncio
 import dataclasses
 import datetime as dt
 import io
@@ -492,7 +491,7 @@ def _checks() -> list[tuple[str, str, str, str]]:
     import shutil
     import subprocess
 
-    from .adapters.install import AGENTS, detect, installed
+    from .adapters.install import AGENTS, detect, installed, missing_claude_events
 
     rows = []
     v = sys.version_info
@@ -581,6 +580,10 @@ def _checks() -> list[tuple[str, str, str, str]]:
             rows.append(("agents", "warn", x, f"installed but not wired. Hint: keelyard install {x}"))
         else:
             rows.append(("agents", "skip", x, "not installed"))
+    gone = missing_claude_events(root)
+    if gone:
+        rows.append(("agents", "warn", "claude hooks", f"wired by an older keelyard, missing {', '.join(gone)}. "
+                     "Hint: rerun `keelyard install claude` (or `keelyard init --global`)"))
     rows.extend(_skill_checks(root))
     rows.extend(_addon_checks(root))
     return rows
@@ -1188,9 +1191,13 @@ def do_swarm(a):
         from .coop import Coop, summary
 
         sw = Coop(cfg, model_key=a.model, best_of=a.best_of, retries=a.retries)
+        import asyncio
+
         results = asyncio.run(sw.run(tasks))
         extra = summary(sw, results)
     else:
+        import asyncio
+
         results = asyncio.run(Swarm(cfg, a.model, best_of=a.best_of, retries=a.retries).run(tasks))
     if _human(a):
         print(format_results(results))
@@ -1379,8 +1386,12 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except ValueError:
             pass
-    ap = _parser()
     argv = list(sys.argv[1:] if argv is None else argv)
+    if len(argv) == 3 and argv[0] == "hook" and not any(x.startswith("-") for x in argv):
+        from .hooks import main as hook_main  # runs around every agent tool call: skip building the whole CLI parser
+
+        return hook_main(argv[1], argv[2])
+    ap = _parser()
     if argv[:1] == ["--json"] and len(argv) > 1:  # `keelyard --json status` == `keelyard status --json`
         argv = [argv[1], "--json", *argv[2:]]
     want_json = "--json" in argv[:argv.index("--")] if "--" in argv else "--json" in argv

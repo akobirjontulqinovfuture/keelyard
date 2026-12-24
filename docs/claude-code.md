@@ -4,7 +4,7 @@ keelyard plugs into [Claude Code](https://docs.anthropic.com/en/docs/claude-code
 already supports: lifecycle **hooks** (`.claude/settings.json`), an **MCP server** (`.mcp.json`), and **CLAUDE.md**.
 You keep using Claude Code as usual.
 
-**Checked with Claude Code 2.1.197** (Oct 29, 2026) by [`scripts/claude_e2e.py`](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/scripts/claude_e2e.py):
+**Checked with Claude Code 2.1.358** (Dec 24, 2026) by [`scripts/claude_e2e.py`](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/scripts/claude_e2e.py):
 the real `claude` binary in `-p` mode against a local scripted model (`ANTHROPIC_BASE_URL`), so no Anthropic key is
 used. CI runs it on every push and weekly.
 
@@ -27,7 +27,7 @@ This writes:
 
 | File | What it holds |
 |---|---|
-| `.claude/settings.json` | hooks `SessionStart`, `UserPromptSubmit`, `PreCompact`, `PreToolUse`, `PostToolUse`, `Stop` → `keelyard hook claude <event>`; lean preset also sets `env` (capped tool output, no extra model calls) |
+| `.claude/settings.json` | hooks `SessionStart`, `UserPromptSubmit`, `PreCompact`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Stop` → `keelyard hook claude <event>`; lean preset also sets `env` (capped tool output, no extra model calls) |
 | `.mcp.json` | `mcpServers.keelyard` → `keelyard mcp` (project scope) |
 | `CLAUDE.md` | a short block between `<!-- keelyard:start -->` and `<!-- keelyard:end -->` |
 | `.claude/skills/keelyard/` | a keelyard skill |
@@ -45,7 +45,7 @@ Originals are kept, and `keelyard uninstall claude` restores them. For every pro
 ```
 
 The plugin (in [`plugins/keelyard`](https://github.com/akobirjontulqinovfuture/keelyard/tree/main/plugins/keelyard))
-registers the same six hooks and the MCP server, and adds `/keelyard:gain`, `/keelyard:prove` and `/keelyard:undo`.
+registers the same seven hooks and the MCP server, and adds `/keelyard:gain`, `/keelyard:prove` and `/keelyard:undo`.
 It writes no files into your project except `.keelyard/` (config and snapshots, made on the first session in a git
 repo). Its hooks call `scripts/keelyard.sh`, which runs the installed `keelyard`, else `uvx keelyard`, else
 `pipx run keelyard`; with none of them it prints how to install keelyard and lets the session continue.
@@ -81,7 +81,7 @@ Start `claude` in the project and accept the keelyard server. Prefer it for ever
 - **Tools:** `mcp__keelyard__proof_check`, `proof_run_tests`, `memory_search`, `find_symbol`, … are available to the model.
 - **Afterwards:** `keelyard status` shows `proof proven`, the evidence and the timeline.
 
-## What was checked (Claude Code 2.1.197)
+## What was checked (Claude Code 2.1.358)
 
 | Check | Result |
 |---|---|

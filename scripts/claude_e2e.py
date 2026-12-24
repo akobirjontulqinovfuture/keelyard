@@ -24,9 +24,9 @@ from pathlib import Path
 
 PY = sys.executable
 SCRIPT = [
-    {"tool": {"command": "sed -i.bak 's/a + b/a - b/' m.py && rm m.py.bak", "description": "break add"}},
+    # edit and failing test in one command: Claude Code reports it as PostToolUseFailure, and the gate must still see both
+    {"tool": {"command": f"sed -i.bak 's/a + b/a - b/' m.py && rm m.py.bak && {PY} -m pytest -q", "description": "break add"}},
     {"msg": "Done."},
-    {"tool": {"command": f"{PY} -m pytest -q", "description": "run tests"}},
     {"tool": {"command": "sed -i.bak 's/a - b/a + b/' m.py && rm m.py.bak", "description": "fix add"}},
     {"tool": {"command": f"{PY} -m pytest -q", "description": "run tests"}},
     {"msg": "Fixed; tests pass."},
@@ -106,7 +106,10 @@ def main() -> int:
     (proj / "pyproject.toml").write_text('[tool.pytest.ini_options]\npythonpath = ["."]\n')
     env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "CLAUDE_"))}
     env.update(HOME=str(home), USERPROFILE=str(home), ANTHROPIC_API_KEY="unused-local-model",
-               ANTHROPIC_BASE_URL=f"http://127.0.0.1:{srv.server_port}")
+               ANTHROPIC_BASE_URL=f"http://127.0.0.1:{srv.server_port}",
+               # break and fix can land in the same second with the same file size; Python would then reuse the
+               # broken version's .pyc and the "fixed" tests would fail at random
+               PYTHONDONTWRITEBYTECODE="1")
     git = ["git", "-c", "user.name=e2e", "-c", "user.email=e2e@example.com"]
     run(["git", "init", "-q"], proj, env)
     run(git + ["add", "-A"], proj, env)
@@ -140,7 +143,7 @@ def main() -> int:
         ("Claude Code sent the CLAUDE.md block to the model", "Every edit is snapshotted" in first),
         ("SessionStart / UserPromptSubmit hooks ran", {"SessionStart", "UserPromptSubmit"} <= fired),
         ("PreToolUse / PostToolUse hooks ran", {"PreToolUse", "PostToolUse"} <= fired),
-        ("proof gate blocked 'Done.' while tests were unrun", bool(blocked)),
+        ("proof gate blocked 'Done.' while tests were red", bool(blocked)),
         ("session finished after the passing test run", result.get("subtype") == "success"),
         ("keelyard status says proven", "proven" in status),
         ("rewind to step 2 brought back the broken edit", broken),
