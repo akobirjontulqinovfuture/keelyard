@@ -1,12 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (Dec 24, 2026)
+
+First PyPI release since 1.2.1: it also brings everything from 1.3.0 and 1.3.1 below (`audit`, `risk`, `budget`, `watch`, `ci`).
 
 - **Proof gate, Claude Code: failed commands now count.** Claude Code reports a command that exits non-zero through
   `PostToolUseFailure`, which keelyard did not listen to. So a red test run was never recorded, and an agent that edited
   and tested in one command (`sed ... && pytest`) could break the code, see the tests fail and still finish with "Done".
   Both the edit and the failing run are now recorded and hold the gate. **Already installed? Rerun
   `keelyard install claude` (or `keelyard init --global`)**; `keelyard doctor` warns until you do.
+- **Faster hooks.** `keelyard hook`, which runs around every agent tool call, no longer loads `asyncio` or builds the
+  whole CLI parser first.
+- **Docs.** New page: a tested [Claude Code Stop hook that runs your tests](docs/how-to/claude-code-stop-hook-run-tests.md),
+  with the cases it misses. Structured data on how-to pages no longer lists script or JSON lines as steps, and page
+  descriptions with double quotes are no longer cut short.
 - **`keelyard gain`.** One command shows what keelyard did in this project: estimated tokens kept out of the model's
   context (filtered shell output, `keelyard run`, skipped repeat reads, diffs sent instead of rereads), today and all
   time, plus recorded test runs, "done" claims held back by the proof gate, and undoable steps. `--global` adds up every

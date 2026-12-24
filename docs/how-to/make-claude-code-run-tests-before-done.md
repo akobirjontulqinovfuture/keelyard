@@ -18,6 +18,8 @@ keelyard status
 
 `keelyard uninstall claude` restores the config files it changed, byte for byte.
 
+Prefer to write the hook yourself? Here is a [tested Stop hook script](claude-code-stop-hook-run-tests.md) and what it misses.
+
 ## Why does Claude Code say "done" when the tests fail?
 
 The agent decides when to stop. Instructions in `CLAUDE.md` get skipped on long tasks or after compaction. A hook

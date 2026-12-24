@@ -23,8 +23,8 @@ undone too.
 ## Can I preview a rewind or undo a rewind?
 
 Yes. `keelyard rewind to <n> --dry-run` lists the files a rewind would restore or remove and touches nothing.
-After a rewind, `keelyard rewind undo` takes that last rewind back. These commands are on GitHub `main` (1.3.1);
-PyPI still has 1.2.1, which does not include them.
+After a rewind, `keelyard rewind undo` takes that last rewind back. It needs keelyard
+1.4.0 or later.
 
 ## What is the best MCP server to undo AI coding agent edits?
 
