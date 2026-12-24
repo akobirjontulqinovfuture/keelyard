@@ -16,7 +16,7 @@ from pathlib import Path
 from . import trust
 from .config import Config
 from .locking import file_lock
-from .proc import split_cmd
+from .proc import run_limited
 from .redact import redact
 from .snapshot import Shadow
 
@@ -181,8 +181,7 @@ class Proof:
                              "Hint: pass --cmd \"npm test\" (MCP: command=...) or set [proof].test_cmd in .keelyard/config.toml")
         t0 = time.time()
         try:
-            p = subprocess.run(split_cmd(cmd), cwd=self.cfg.root, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)  # noqa: E501
-            code, out = p.returncode, (p.stdout + p.stderr)
+            code, out = run_limited(cmd, self.cfg.root, timeout)
         except subprocess.TimeoutExpired as e:
             code, out = 124, f"timeout after {timeout}s\n{_text(e.stdout)}"
         except FileNotFoundError:
@@ -193,6 +192,20 @@ class Proof:
         run = {"phase": phase, "cmd": cmd, "exit": code, "ts": time.time(), "seconds": round(time.time() - t0, 2),
                "tail": redact(out[-TAIL:]), "level": VERIFIED, "tree": self._tree(), "ran": trust.tests_ran(out)}
         self._update(lambda b: b.test_runs.append(run))
+        return run
+
+    def quick_tests(self, phase: str, limit: int = 20) -> dict | None:
+        """Tests run by keelyard inside a hook. Agents kill a hook after 30 s and lose everything it had to say, so a
+        suite that does not finish in time is left to the agent, in this project, until its test command changes."""
+        cmd = self.opts.get("test_cmd") or detect_test_cmd(self.cfg.root)
+        mark = self.cfg.state / "slow_tests"
+        if cmd and mark.exists() and mark.read_text(encoding="utf-8") == cmd:
+            return None
+        run = self.run_tests(phase, cmd or None, timeout=limit)
+        if run["exit"] == 124:
+            mark.write_text(cmd, encoding="utf-8")
+            self._update(lambda b: b.test_runs.pop() if b.test_runs and b.test_runs[-1]["exit"] == 124 else None)
+            return None
         return run
 
     def repeat_hint(self, run: dict | None) -> str | None:

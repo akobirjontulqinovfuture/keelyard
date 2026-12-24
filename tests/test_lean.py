@@ -1,8 +1,9 @@
 """Lean mode: proof from ordinary shell test runs, no MCP for OpenCode by default, a small brief."""
 
 import json
+import sys
 
-from keelyard import hooks
+from keelyard import config, hooks
 from keelyard.adapters.install import install
 from keelyard.brain import brief
 from keelyard.proof import Proof, parse_test_exit
@@ -154,7 +155,7 @@ def test_large_repo_brief_inlines_only_files_the_task_names(project):
     assert "--- net.py" in text and "--- mod_" not in text and "keelyard searched every project file" in text
     assert approx(text) < 200
     # no task: smallest files first, as before
-    assert "--- mod_" in inline_files(cfg, 600, "") or "--- app.py" in inline_files(cfg, 600, "")
+    assert inline_files(cfg, 600, "") == ""  # no task yet: random small files would be paid for on every request
     # everything fits: all files, whatever the task says
     small = inline_files(cfg, 100_000, "parse_port")
     assert "--- mod_00.py" in small and "--- net.py" in small
@@ -169,3 +170,22 @@ def test_init_defaults_to_lean_preset():
 
     assert _parser().parse_args(["init"]).preset == "lean"
     assert _parser().parse_args(["init", "--preset", "balanced"]).preset == "balanced"
+
+
+def test_slow_suite_never_costs_the_brief_or_a_wait_per_edit(project):
+    """Claude Code kills a hook after 30 s: the brief and the edit's result must not wait for a long suite."""
+    import time
+
+    from keelyard.proof import Proof
+
+    (project / "slow.py").write_text("import time\ntime.sleep(60)\n")
+    cfg = config.load(project)
+    pf = Proof(cfg, "slow")
+    pf.opts["test_cmd"] = f'"{sys.executable}" slow.py' if sys.platform == "win32" else f"{sys.executable} slow.py"
+    t0 = time.time()
+    assert pf.quick_tests("before", limit=1) is None
+    assert time.time() - t0 < 15 and pf.load().test_runs == []  # a cut-off run is no evidence
+    t0 = time.time()
+    assert pf.quick_tests("after", limit=30) is None and time.time() - t0 < 1  # remembered
+    pf.opts["test_cmd"] = pf.opts["test_cmd"].replace("slow.py", "app.py")
+    assert pf.quick_tests("after", limit=30)["exit"] == 0  # a new command is tried again

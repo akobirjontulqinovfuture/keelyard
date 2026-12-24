@@ -9,11 +9,11 @@
   },
   "per_session_fixed": {
     "mcp_tool_schemas_core": 1831,
-    "mcp_instructions": 77,
-    "agents_md_block": 121,
+    "mcp_instructions": 55,
+    "agents_md_block": 92,
     "session_brief_fresh_project": 74
   },
-  "per_session_total_fresh": 2103,
+  "per_session_total_fresh": 2052,
   "brief_cap": 600,
   "on_demand_workflow_tokens": {
     "plan": 240,
@@ -31,6 +31,6 @@
     "cargo test (2 failing of 42)": 328
   },
   "filter_saving_total_8_commands": 50621,
-  "net_after_8_commands_fresh": 48518,
+  "net_after_8_commands_fresh": 48569,
   "commands_to_break_even_median": 4
 }

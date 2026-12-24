@@ -11,7 +11,7 @@ keelyard also filters output, and it adds a proof gate and file rewind for Claud
 |---|---|---|
 | Job | Per-command output filters | Proof gate and rewind, with output filters as part of the `lean` preset |
 | 8-command measurement (ours) | 56,522 → 5,747 tokens | 56,522 → 5,901 tokens |
-| Whole-session token savings | Not compared here | Measured on OpenCode 2 only (14.2× and 6.0× on two tasks, 15 October 2026). Claude Code and Codex not measured yet |
+| Whole-session token savings | Not compared here | Measured on OpenCode 2 only (14.2× and 6.0× on two tasks, 15 October 2026). Claude Code: 11% and 24% fewer input tokens, 4% more on a tiny task (same scripted steps, 24 December 2026). Codex not measured yet |
 | Test proof / "don't say done yet" | No | Stop hook blocks the finish until a passing run after the last edit |
 | Undo agent edits | No | `keelyard rewind to <n>` from `.keelyard/shadow.git` |
 | Local savings report | Not compared here | `keelyard gain`: estimated tokens kept out of context, recorded test runs, "done" claims held back, undoable steps (1.4.0 or later) |

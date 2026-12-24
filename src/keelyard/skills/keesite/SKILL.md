@@ -1,6 +1,7 @@
 ---
 name: keesite
 description: Build an Awwwards-level website for the current project. Use when the user types /keesite or asks for a landing page, marketing site, or premium web presence.
+disable-model-invocation: true
 ---
 # /keesite — Awwwards-level site
 

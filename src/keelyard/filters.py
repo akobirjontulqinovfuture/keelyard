@@ -278,21 +278,46 @@ RULES: list[tuple[re.Pattern[str], Callable[[str], str]]] = [
     (re.compile(r"^git status\b"), git_status),
     (re.compile(r"^git log\b"), lambda out: git_log(out, 1000)),
     (re.compile(r"^git (diff|show)\b"), git_diff),
-    (re.compile(r"^(python3? -m )?pytest\b|^uv run pytest\b"), pytest),
-    (re.compile(r"^(cargo test|go test|npm (run )?test|pnpm test|yarn test|npx (jest|vitest)|jest|vitest|bun test)\b"), generic_tests),
+    (re.compile(r"^(python[\d.]* -m )?(pytest|py\.test)\b"), pytest),
+    (re.compile(r"^(cargo test|go test|npm (run )?test|pnpm (run )?test|yarn (run )?test|jest|vitest|bun test)\b"), generic_tests),
     (re.compile(r"^(rg|grep|git grep)\b"), grep),
     (re.compile(r"^(find|fd|git ls-files|ls -R)\b"), listing),
-    (re.compile(r"^(python3? -m |uv run )?d?mypy\b"), mypy),
-    (re.compile(r"^(ruff( check)?|eslint|npx eslint|flake8|pyright|npx pyright|tsc|npx tsc)\b"), lint),
+    (re.compile(r"^(python[\d.]* -m )?d?mypy\b"), mypy),
+    (re.compile(r"^(python[\d.]* -m )?(ruff( check)?|eslint|flake8|pyright|tsc)\b"), lint),
 ]
+
+# What agents really type: `cd app && FOO=1 timeout 60 .venv/bin/python -m pytest -v 2>&1 | tail -50`
+_SPLIT = re.compile(r"""((?:[^'"&|;\n]|'[^']*'|"(?:\\.|[^"\\])*"|&(?!&)|\|(?!\|))+)(?:&&|\|\||;|\n|$)""")
+_PIPE = re.compile(r"""((?:[^'"|]|'[^']*'|"(?:\\.|[^"\\])*")+)(?:\||$)""")
+_SILENT = re.compile(r"^(cd|export|source|\.|set|true|false|mkdir|touch|unset|pushd|popd|sleep|:)(\s|$)")
+_PASS_THROUGH = re.compile(r"^(tail|head|cat|tee)\b")
+_WRAPPER = re.compile(r"""^(?:[A-Za-z_]\w*=(?:'[^']*'|"[^"]*"|[^\s'"]*)\s+|(?:env|time|nice|command|npx|bunx)\s+(?:--?yes\s+|-y\s+)?|"""
+                      r"""timeout\s+(?:-\S+\s+)*[\d.]+[smh]?\s+|(?:uv|poetry|pipenv|hatch|pdm|rye)\s+run\s+|(?:pnpm|yarn|npm)\s+exec\s+(?:--\s+)?)""")
+
+
+def _program(part: str) -> str:
+    """One command without env assignments, runners (`uv run`, `timeout 60`, `npx`) and the path of its executable."""
+    part = part.strip()
+    while m := _WRAPPER.match(part):
+        part = part[m.end():]
+    return re.sub(r"^(?:[A-Za-z]:)?[^\s'\"]*[\\/](?=[^\s\\/])([^\s\\/]*)", r"\1", part)
 
 
 def pick(cmd: str) -> Callable[[str], str] | None:
-    c = cmd.strip()
-    for pat, fn in RULES:
-        if pat.search(c):
-            return fn
-    return None
+    """The filter for a command line, or None (generic compression) when several programs share the output:
+    a pytest filter must never see, and drop, what a linter in the same line printed."""
+    if len(cmd) > 2000:  # a script pasted into the shell, not a tool call to recognise
+        return None
+    found = []
+    for part in _SPLIT.findall(cmd.strip()):
+        stages = [s.strip() for s in _PIPE.findall(part)]
+        if not stages or not stages[0] or _SILENT.match(stages[0]):
+            continue
+        if not all(_PASS_THROUGH.match(s) for s in stages[1:]):
+            return None  # `pytest | grep x` prints grep's lines, not a test report
+        prog = _program(stages[0])
+        found.append(next((fn for pat, fn in RULES if pat.search(prog)), None))
+    return found[0] if found and all(fn is found[0] for fn in found) else None
 
 
 def _tabulate(v):

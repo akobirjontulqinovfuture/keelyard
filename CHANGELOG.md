@@ -9,6 +9,22 @@ First PyPI release since 1.2.1: it also brings everything from 1.3.0 and 1.3.1 b
   and tested in one command (`sed ... && pytest`) could break the code, see the tests fail and still finish with "Done".
   Both the edit and the failing run are now recorded and hold the gate. **Already installed? Rerun
   `keelyard install claude` (or `keelyard init --global`)**; `keelyard doctor` warns until you do.
+- **Claude Code token benchmark.** `python bench/claude_code.py` counts every request the real `claude` binary sends with
+  and without keelyard, no API key needed. It found the fixes below; results and limits are in `BENCHMARKS.md`.
+- **Output filters now recognise what agents really type:** `.venv/bin/python -m pytest`, `cd app && pytest`,
+  `timeout 60 pytest`, `FOO=1 uv run pytest | tail -50`. When several programs share the output (`pytest && ruff check .`)
+  no program-specific filter is used, so one tool's filter cannot drop another's errors.
+- **Long output in Claude Code is filtered whole.** Claude Code hands hooks a cut-off `stdout` and keeps the rest in a
+  file. keelyard filtered the cut part as if it were everything (missing commits in `git log`), and could miss the
+  "passed" line of a long test run. It now reads the file.
+- **Your `AGENTS.md` stays in force.** Claude Code ignores `AGENTS.md` once a `CLAUDE.md` exists, so creating one for
+  keelyard's block switched the project's own rules off. The block now imports `@AGENTS.md` in that case. Rerun
+  `keelyard init` if this affects you.
+- **Slow test suites no longer block hooks.** In `lean`, keelyard runs the tests at session start and after edits. A suite
+  over 20 seconds is now left to the agent; before, the hook was killed after 30 s each time and the brief was lost.
+- **Smaller footprint.** Shorter rules, not repeated in the brief; slash command descriptions stay out of the context
+  (type `/keesite` or `/keepromo` to use them); the project map lists code before assets; a big project no longer gets
+  random small files in the brief.
 - **Faster hooks.** `keelyard hook`, which runs around every agent tool call, no longer loads `asyncio` or builds the
   whole CLI parser first.
 - **Docs.** New page: a tested [Claude Code Stop hook that runs your tests](docs/how-to/claude-code-stop-hook-run-tests.md),

@@ -150,3 +150,41 @@ def test_type_checkers_keep_every_location_and_error_code():
         assert locs and codes
         assert all(loc in out for loc in locs), (name, out)
         assert all(c in out for c in codes), (name, out)
+
+
+def test_filter_is_found_behind_the_prefixes_agents_type():
+    from keelyard import filters as f
+
+    for cmd in ("pytest -q", ".venv/bin/python -m pytest -v", "/usr/bin/python3.12 -m pytest", "cd app && pytest -v",
+                "PYTHONPATH=src FOO='a b' pytest", "timeout 60 pytest", "uv run pytest", "poetry run python -m pytest",
+                "pytest -v 2>&1 | tail -50", "cd app; export X=1; .venv/bin/pytest -k 'a and b'", "pytest; true",
+                r"C:\proj\.venv\Scripts\python -m pytest", "pytest tests/a.py && pytest tests/b.py"):
+        assert f.pick(cmd) is f.pytest, cmd
+    assert f.pick("npx jest") is f.pick("cd web && yarn test") is f.pick("pnpm exec vitest run") is f.generic_tests
+    assert f.pick("python -m ruff check src") is f.pick("npx --yes eslint .") is f.lint
+
+
+def test_no_specific_filter_when_programs_share_the_output():
+    from keelyard import filters as f
+
+    for cmd in ("pytest && ruff check .", "git status && git diff", "pytest | grep foo", "echo pytest", "cat pytest.log",
+                "python -c 'import os; print(1)'", "echo 'x && pytest'", "pytest; ./deploy.sh", "", "x" * 5000):
+        assert f.pick(cmd) is None, cmd
+    both = "\n".join(f"t.py::test_{i} PASSED" for i in range(200)) + "\n== 200 passed in 1s ==\napp.py:3:1: F401 unused import"
+    assert "F401 unused import" in filter_output("pytest -v && ruff check .", both)
+
+
+def test_long_output_is_read_from_the_file_claude_code_keeps(cfg, project, tmp_path):
+    """Claude Code 2.1.358 cuts stdout and stores the whole output in persistedOutputPath."""
+    from keelyard.proof import Proof
+
+    full = "\n".join(f"tests/test_a.py::test_{i} PASSED" for i in range(3000)) + "\n===== 3000 passed in 9.1s ====="
+    saved = tmp_path / "out.txt"
+    saved.write_text(full)
+    ev = {"session_id": "s", "tool_name": "Bash", "tool_input": {"command": ".venv/bin/pytest -v"},
+          "tool_response": {"stdout": full[:12000], "stderr": "", "persistedOutputPath": str(saved)}}
+    out = hooks.handle("PostToolUse", ev, cfg)
+    assert "3000 passed" in out["hookSpecificOutput"]["updatedToolOutput"]["stdout"]
+    assert Proof(cfg, "s").load().test_runs[-1]["exit"] == 0
+    ev["tool_response"]["persistedOutputPath"] = str(tmp_path / "gone.txt")
+    assert hooks.handle("PostToolUse", ev, cfg) is None  # never present a cut-off head as the filtered whole

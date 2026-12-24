@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-24",
+  "claude": "2.1.358 (Claude Code)",
+  "keelyard": "keelyard 1.4.0",
+  "machine": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "rows": [
+    {
+      "scenario": "quiet: read, edit, short test run",
+      "setup": "without",
+      "requests": 4,
+      "first_request": 13269,
+      "final_context": 13811,
+      "input_sum": 54494,
+      "input_cache_weighted": 21332,
+      "first_parts": {
+        "system": 1898,
+        "tools": 7797,
+        "messages": 3574
+      },
+      "change_pct": 0.0,
+      "change_cached_pct": 0.0
+    },
+    {
+      "scenario": "quiet: read, edit, short test run",
+      "setup": "balanced",
+      "requests": 4,
+      "first_request": 13919,
+      "final_context": 14461,
+      "input_sum": 57093,
+      "input_cache_weighted": 22339,
+      "first_parts": {
+        "system": 1898,
+        "tools": 7797,
+        "messages": 4224
+      },
+      "change_pct": 4.8,
+      "change_cached_pct": 4.7
+    },
+    {
+      "scenario": "quiet: read, edit, short test run",
+      "setup": "lean",
+      "requests": 4,
+      "first_request": 13781,
+      "final_context": 14323,
+      "input_sum": 56542,
+      "input_cache_weighted": 22126,
+      "first_parts": {
+        "system": 1898,
+        "tools": 7797,
+        "messages": 4086
+      },
+      "change_pct": 3.8,
+      "change_cached_pct": 3.7
+    },
+    {
+      "scenario": "typical: explore, edit, test twice",
+      "setup": "without",
+      "requests": 10,
+      "first_request": 13269,
+      "final_context": 30465,
+      "input_sum": 217988,
+      "input_cache_weighted": 56834,
+      "first_parts": {
+        "system": 1898,
+        "tools": 7797,
+        "messages": 3574
+      },
+      "change_pct": 0.0,
+      "change_cached_pct": 0.0
+    },
+    {
+      "scenario": "typical: explore, edit, test twice",
+      "setup": "balanced",
+      "requests": 10,
+      "first_request": 13919,
+      "final_context": 22231,
+      "input_sum": 195565,
+      "input_cache_weighted": 45122,
+      "first_parts": {
+        "system": 1898,
+        "tools": 7797,
+        "messages": 4224
+      },
+      "change_pct": -10.3,
+      "change_cached_pct": -20.6
+    },
+    {
+      "scenario": "typical: explore, edit, test twice",
+      "setup": "lean",
+      "requests": 10,
+      "first_request": 13781,
+      "final_context": 22094,
+      "input_sum": 194191,
+      "input_cache_weighted": 44827,
+      "first_parts": {
+        "system": 1898,
+        "tools": 7797,
+        "messages": 4086
+      },
+      "change_pct": -10.9,
+      "change_cached_pct": -21.1
+    },
+    {
+      "scenario": "noisy: linter and verbose tests",
+      "setup": "without",
+      "requests": 8,
+      "first_request": 13269,
+      "final_context": 29557,
+      "input_sum": 168457,
+      "input_cache_weighted": 50836,
+      "first_parts": {
+        "system": 1898,
+        "tools": 7797,
+        "messages": 3574
+      },
+      "change_pct": 0.0,
+      "change_cached_pct": 0.0
+    },
+    {
+      "scenario": "noisy: linter and verbose tests",
+      "setup": "balanced",
+      "requests": 8,
+      "first_request": 13919,
+      "final_context": 17532,
+      "input_sum": 129287,
+      "input_cache_weighted": 33090,
+      "first_parts": {
+        "system": 1898,
+        "tools": 7797,
+        "messages": 4224
+      },
+      "change_pct": -23.3,
+      "change_cached_pct": -34.9
+    },
+    {
+      "scenario": "noisy: linter and verbose tests",
+      "setup": "lean",
+      "requests": 8,
+      "first_request": 13781,
+      "final_context": 17395,
+      "input_sum": 128188,
+      "input_cache_weighted": 32823,
+      "first_parts": {
+        "system": 1898,
+        "tools": 7797,
+        "messages": 4086
+      },
+      "change_pct": -23.9,
+      "change_cached_pct": -35.4
+    }
+  ]
+}

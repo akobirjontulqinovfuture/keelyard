@@ -109,3 +109,13 @@ cmd = ["definitely-not-installed-agent"]
     html = (out / "report.html").read_text()
     assert "100%" in html and "n/a" in html and "discount" in html
     assert (repo / "cart.py").read_text().endswith("sum(p)\n")  # template untouched
+
+
+def test_short_map_of_a_big_project_shows_code_before_assets(project):
+    for i in range(12):
+        (project / f"assets{i}").mkdir()
+        (project / f"assets{i}" / "logo.svg").write_text("<svg/>" * 500)
+    (project / "zsrc").mkdir()
+    (project / "zsrc" / "core.py").write_text("x = 1\n")
+    out = codemap.project_map(project, max_dirs=3, code_first=True)
+    assert "zsrc/ (1): core.py" in out and "more dirs" in out

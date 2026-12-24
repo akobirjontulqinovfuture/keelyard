@@ -6,6 +6,35 @@
 
 Machine: 8 vCPU Linux box, no GPU, Python 3.13. Measured on 2026-10-12. Token counts are `chars / 4`.
 
+## Claude Code: input tokens with and without keelyard
+
+Measured on Dec 24, 2026 with 2.1.358 of the real `claude` binary: `python bench/claude_code.py`
+(raw numbers: [`bench/claude_code.json`](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/bench/claude_code.json)).
+
+| what the agent did | setup | first request | last request | sum of all requests | with prompt caching |
+|---|---|---|---|---|---|
+| quiet: read, edit, short test run | without keelyard | 13,269 | 13,811 | 54,494 | 21,332 |
+| quiet: read, edit, short test run | keelyard `balanced` | 13,919 | 14,461 | 57,093 (+4.8%) | 22,339 (+4.7%) |
+| quiet: read, edit, short test run | keelyard `lean` | 13,781 | 14,323 | 56,542 (+3.8%) | 22,126 (+3.7%) |
+| typical: explore, edit, test twice | without keelyard | 13,269 | 30,465 | 217,988 | 56,834 |
+| typical: explore, edit, test twice | keelyard `balanced` | 13,919 | 22,231 | 195,565 (-10.3%) | 45,122 (-20.6%) |
+| typical: explore, edit, test twice | keelyard `lean` | 13,781 | 22,094 | 194,191 (-10.9%) | 44,827 (-21.1%) |
+| noisy: linter and verbose tests | without keelyard | 13,269 | 29,557 | 168,457 | 50,836 |
+| noisy: linter and verbose tests | keelyard `balanced` | 13,919 | 17,532 | 129,287 (-23.3%) | 33,090 (-34.9%) |
+| noisy: linter and verbose tests | keelyard `lean` | 13,781 | 17,395 | 128,188 (-23.9%) | 32,823 (-35.4%) |
+
+- **Same steps in every setup.** A local scripted model takes identical steps on a copy of this repository, and every
+  request Claude Code sends is counted. So this isolates what lands in the context. It does **not** show whether a real
+  model takes more or fewer steps with keelyard, and it does not count output tokens.
+- **Small tasks cost a little more.** When there is nothing to trim you pay keelyard's fixed part, about 510 tokens
+  per request with `lean`.
+- **About 13,000 tokens of every request are Claude Code's own** system prompt and tools. keelyard cannot shrink those.
+- The savings come from verbose test runs, linter output, long `git log` and reading an unchanged file twice. In the
+  "typical" row most of it is one repeated read of a large file; without such a repeat, expect less.
+- Output of a command that **fails** (exit code other than 0) is not filtered: Claude Code lets a hook replace the
+  output of successful commands only.
+- Tokens are characters / 4. "With prompt caching" weighs repeated text at 0.1x and new text at 1.25x.
+
 ## Terse-output rule, measured on local models (Oct 17, 2026)
 
 `python bench/terse.py --models qwen2.5-0.5b,llama3.2-1b,qwen-coder-1.5b --seeds 1,2` (Ollama, Q4, temperature 0.3):
@@ -209,15 +238,15 @@ One run only: the free tier allows 50 requests a day and the limit was reached d
 |---|---|
 | MCP tool schemas, 14 core tools (default) | 1,831 |
 | MCP tool schemas, all 23 tools (`[mcp] tools = "all"`) | 2,680 |
-| MCP server instructions | 77 |
-| CLAUDE.md / AGENTS.md guide block | 121 |
+| MCP server instructions | 55 |
+| CLAUDE.md / AGENTS.md guide block | 92 |
 | session brief, fresh project (cap 600) | 74 |
-| **total per session, fresh project** | **2,103** |
+| **total per session, fresh project** | **2,052** |
 | workflow guide, only when asked (plan / debug / review) | 240 / 181 / 182 |
 
 Prompt recall adds at most 250 tokens per prompt and only when past sessions match; hints are capped at 12 per session.
 
 Net: the 8 filtered commands above saved 50,621 tokens, so one session that runs them nets
-**48,518** tokens. At the median saving per command, the fixed overhead is repaid after
-4 filtered commands. A session that never runs a noisy command pays the 2,103 tokens and saves nothing;
+**48,569** tokens. At the median saving per command, the fixed overhead is repaid after
+4 filtered commands. A session that never runs a noisy command pays the 2,052 tokens and saves nothing;
 these are per-command measurements, not totals from real sessions.

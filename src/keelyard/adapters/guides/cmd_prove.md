@@ -1,6 +1,7 @@
 ---
 description: Prove the current task is done (tests + evidence per requirement)
 argument-hint: [extra requirement]
+disable-model-invocation: true
 ---
 Finish the current task with evidence.
 1. If `proof_status` shows no requirements, call `proof_requirements` with the user's asks (plus: $ARGUMENTS).

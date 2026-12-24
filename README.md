@@ -54,16 +54,20 @@ and trims noisy tool output so sessions use fewer tokens. It runs locally, with 
 | measured | number | source |
 |---|---|---|
 | tokens saved by output filters on 8 real commands (pytest, cargo, ruff, git log, ...) | **50,621** | [`bench/overhead.json`](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/bench/overhead.json) |
-| fixed cost keelyard adds to a fresh session (MCP tools, guide, brief) | 2,103 tokens | same |
+| fixed cost keelyard adds to a fresh session (MCP tools, guide, brief) | 2,052 tokens | same |
+| Claude Code, all input tokens: explore, edit, test twice | **11% fewer** | [`bench/claude_code.json`](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/bench/claude_code.json) |
+| Claude Code, all input tokens: linter and verbose tests | **24% fewer** | same |
+| Claude Code, all input tokens: tiny task, nothing to trim | 4% **more** | same |
 | noisy commands until that cost is repaid (median) | 4 | same |
 | whole-session input tokens, OpenCode `lean` preset, noisy 1,566-test task | **14.2× fewer** | [BENCHMARKS.md](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/BENCHMARKS.md) |
 
-These are per-command and per-task measurements on our machines, not averages over real users. A session that runs no noisy command pays the 2,103 tokens and saves nothing.
+These are per-command and per-task measurements on our machines, not averages over real users. A session that runs no noisy command pays keelyard's fixed cost and saves nothing.
+The Claude Code rows count every request the real `claude` binary sent while a scripted model took the same steps with and without keelyard; Claude Code loads MCP tool schemas on demand, so its fixed cost is about 510 tokens. They do not show how a real model's behaviour changes.
 
 On OpenCode 2 with one free model (`opencode/big-pickle`), the `lean` preset cut whole-session input tokens
 **14.2×** on a task with a noisy 1,566-test suite and **6.0×** on a small 66-test task (5 baseline vs 3 lean runs
 each, Oct 15, 2026; all tests passed in every counted run). Uncached input fell less (9.5× and 4.5×). `lean` also
-disables nine OpenCode built-in tools, which is part of the saving. **Claude Code and Codex token savings are not
+disables nine OpenCode built-in tools, which is part of the saving. **Codex token savings are not
 measured yet.** Details and raw logs: [BENCHMARKS.md](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/BENCHMARKS.md).
 
 **Reproduce in about 5 minutes** (offline, no API key):
@@ -245,7 +249,7 @@ and slash commands. Every CLI command takes `--json`; exit codes: `0` ok, `1` er
 
 **Does it work without git commits?** Yes. Snapshots live in `.keelyard/shadow.git`; your own `.git` is never read or written by rewind.
 
-**Will it slow my agent down or cost tokens?** It adds about 2,100 tokens to a fresh session and pays that back after about 4 noisy commands (see the table above). Hooks are local Python calls.
+**Will it slow my agent down or cost tokens?** On a tiny task it costs a little (about 4% more input tokens in Claude Code); with test runs, linters and repeated reads it saves (11% to 24% in our runs, see the table above). Hooks are local Python calls.
 
 **Does it send my code anywhere?** No. No telemetry, no network by default. Only `swarm`/`arena` call a model, and only the endpoint you configure.
 

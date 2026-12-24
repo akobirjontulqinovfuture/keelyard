@@ -59,7 +59,7 @@ the official MCP Registry as `io.github.akobirjontulqinovfuture/keelyard`. Full 
 keelyard's `lean` preset (the default for `init`) caps tool output, filters noisy logs (test runners, git, package
 managers) and gives the agent smaller code views. On our own benchmark of six tasks run in OpenCode
 (3–8 runs per setup), whole-session tokens went from 267,525 to 52,745 (−80%) with equal or better correctness.
-That is one benchmark on one agent with small samples; savings on Claude Code and Codex are not measured yet.
+That is one benchmark on one agent with small samples; for Claude Code see [Benchmarks](BENCHMARKS.md#claude-code-input-tokens-with-and-without-keelyard); Codex is not measured yet.
 See [Benchmarks](BENCHMARKS.md) and [Presets](guide/presets.md).
 
 ## Does it need an API key or send my code anywhere?
