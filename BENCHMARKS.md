@@ -27,8 +27,37 @@ pytest 1,811 → 658, `npm install --verbose` 2,740 → 1,142. Logs with nothing
 passing pytest run) stay the same size, as they should. Snapshot of a 253-file repo: 13 ms median warm, 34 ms
 median cold. `make bench` reproduced the session table below byte for byte from the raw logs.
 
-What is **not** measured yet: Claude Code and Codex sessions with a real model (the Codex check above uses a
+What is **not** measured yet: Claude Code (its context size is, see below) and Codex sessions with a real model (the Codex check above uses a
 scripted model, so it proves the wiring, not token savings), and cost in dollars (the model was free).
+
+## Claude Code: input tokens with and without keelyard
+
+Measured on Dec 24, 2026 with 2.1.358 of the real `claude` binary: `python bench/claude_code.py`
+(raw numbers: [`bench/claude_code.json`](https://github.com/akobirjontulqinovfuture/keelyard/blob/main/bench/claude_code.json)).
+
+| what the agent did | setup | first request | last request | sum of all requests | with prompt caching |
+|---|---|---|---|---|---|
+| quiet: read, edit, short test run | without keelyard | 13,269 | 13,811 | 54,494 | 21,332 |
+| quiet: read, edit, short test run | keelyard `balanced` | 13,919 | 14,461 | 57,093 (+4.8%) | 22,339 (+4.7%) |
+| quiet: read, edit, short test run | keelyard `lean` | 13,781 | 14,323 | 56,542 (+3.8%) | 22,126 (+3.7%) |
+| typical: explore, edit, test twice | without keelyard | 13,269 | 30,465 | 217,988 | 56,834 |
+| typical: explore, edit, test twice | keelyard `balanced` | 13,919 | 22,231 | 195,565 (-10.3%) | 45,122 (-20.6%) |
+| typical: explore, edit, test twice | keelyard `lean` | 13,781 | 22,094 | 194,191 (-10.9%) | 44,827 (-21.1%) |
+| noisy: linter and verbose tests | without keelyard | 13,269 | 29,557 | 168,457 | 50,836 |
+| noisy: linter and verbose tests | keelyard `balanced` | 13,919 | 17,532 | 129,287 (-23.3%) | 33,090 (-34.9%) |
+| noisy: linter and verbose tests | keelyard `lean` | 13,781 | 17,395 | 128,188 (-23.9%) | 32,823 (-35.4%) |
+
+- **Same steps in every setup.** A local scripted model takes identical steps on a copy of this repository, and every
+  request Claude Code sends is counted. So this isolates what lands in the context. It does **not** show whether a real
+  model takes more or fewer steps with keelyard, and it does not count output tokens.
+- **Small tasks cost a little more.** When there is nothing to trim you pay keelyard's fixed part, about 510 tokens
+  per request with `lean`.
+- **About 13,000 tokens of every request are Claude Code's own** system prompt and tools. keelyard cannot shrink those.
+- The savings come from verbose test runs, linter output, long `git log` and reading an unchanged file twice. In the
+  "typical" row most of it is one repeated read of a large file; without such a repeat, expect less.
+- Output of a command that **fails** (exit code other than 0) is not filtered: Claude Code lets a hook replace the
+  output of successful commands only.
+- Tokens are characters / 4. "With prompt caching" weighs repeated text at 0.1x and new text at 1.25x.
 
 ## Whole-session tokens, keelyard lean vs none (Oct 17, 2026)
 

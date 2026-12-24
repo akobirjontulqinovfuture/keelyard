@@ -38,9 +38,8 @@ from .snapshot import Shadow
 from .swarm import Swarm, Task, plan, subagent_tasks, verify_citations, verify_patch
 from .usage import collect as usage_collect
 
-INSTRUCTIONS = """keelyard: proof, rewind, smaller context. For a change: proof_requirements -> find_symbol,
-read_file(ranges) -> edit (auto-snapshotted; rewind_to undoes) -> run_compact -> proof_run_tests(phase="after")
--> proof_check each item -> proof_status proven. Step-by-step guides: workflow("plan"|"debug"|"review")."""
+INSTRUCTIONS = """Undo any edit (rewind_list, rewind_to), prove a change (proof_run_tests or a shell test run after the last
+edit), find code cheaply (find_symbol, read_file ranges), search past sessions (memory_search), guides (workflow)."""
 
 mcp = _Server("keelyard", instructions=INSTRUCTIONS)
 for _attr in ("_lowlevel_server", "_mcp_server"):  # report keelyard's version in the MCP handshake (serverInfo)

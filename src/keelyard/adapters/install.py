@@ -165,8 +165,8 @@ def workflow_text(name: str) -> str:
 
 
 def _command(name: str) -> str:
-    """A slash command file: only the one-line description is in context until the command is used."""
-    return f"---\ndescription: keelyard workflow: {WORKFLOWS[name]}\n---\n{workflow_text(name)}"
+    """A slash command file. `disable-model-invocation` keeps even its description out of Claude Code's context."""
+    return f"---\ndescription: keelyard workflow: {WORKFLOWS[name]}\ndisable-model-invocation: true\n---\n{workflow_text(name)}"
 
 
 PRESETS = {
@@ -352,12 +352,32 @@ def _set_block(path: Path, body: str | None) -> bool:
     return True
 
 
+def _claude_reads_agents_md(root: Path) -> bool:
+    """Claude Code reads AGENTS.md only while a project has no CLAUDE.md. Creating one for keelyard's block would
+    silently switch the project's own rules off, so in that case the block imports them."""
+    try:
+        agents = (root / "AGENTS.md").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    if (root / ".claude" / "CLAUDE.md").exists() or not _outside_block(agents):
+        return False
+    claude = root / "CLAUDE.md"
+    return not claude.exists() or not _outside_block(claude.read_text(encoding="utf-8", errors="replace"))
+
+
+def _outside_block(text: str) -> str:
+    return re.sub(re.escape(START) + r".*?" + re.escape(END), "", text, flags=re.S).strip()
+
+
 def install_guides(agent: str, root: Path) -> list[str]:
     """Teach the agent the workflow: an instructions block, plus a skill and slash commands for Claude Code."""
     done = []
     lean = (_PRESET == "lean" or (agent == "opencode" and not opencode_mcp())) and _PRESET != "max-quality" \
         and not (agent == "opencode" and installed("codex", root) and _PRESET != "lean")
-    _set_block(root / GUIDE_FILE[agent], _rules("agents_block_lean.md" if lean else "agents_block.md"))
+    rules = _rules("agents_block_lean.md" if lean else "agents_block.md")
+    if agent == "claude" and _claude_reads_agents_md(root):
+        rules = f"@AGENTS.md\n\n{rules}"
+    _set_block(root / GUIDE_FILE[agent], rules)
     done.append(f"{GUIDE_FILE[agent]} (keelyard section)")
     if agent == "claude":
         skill = root / ".claude" / "skills" / "keelyard" / "SKILL.md"

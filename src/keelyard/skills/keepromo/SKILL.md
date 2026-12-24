@@ -1,6 +1,7 @@
 ---
 name: keepromo
 description: Make a premium promo ad (16:9) and short vertical stories (9:16) for the current project. Use when the user types /keepromo or asks for a promo video, ad, reel or stories.
+disable-model-invocation: true
 ---
 # /keepromo — promo ad + vertical stories
 

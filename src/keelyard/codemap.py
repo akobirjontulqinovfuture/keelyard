@@ -115,7 +115,9 @@ def tracked_files(root: Path) -> list[str]:
 AGENT_FILES = {".opencode", ".claude", ".codex", ".keelyard", "AGENTS.md", "CLAUDE.md", "opencode.json", ".mcp.json"}
 
 
-def project_map(root: Path, max_dirs: int = 60) -> str:
+def project_map(root: Path, max_dirs: int = 60, code_first: bool = False) -> str:
+    """Directories with their biggest files. `code_first` ranks them by source files, for a short map of a big project:
+    alphabetical order would spend it on .github/ and assets/."""
     dirs: dict[str, list[tuple[str, int]]] = OrderedDict()
     total = 0
     for rel in sorted(tracked_files(root)):
@@ -130,12 +132,17 @@ def project_map(root: Path, max_dirs: int = 60) -> str:
         d, _, name = rel.rpartition("/")
         dirs.setdefault(d or ".", []).append((name, size))
     out = [f"{sum(len(v) for v in dirs.values())} files, ~{total // 4} tokens if read in full"]
-    for d, files in list(dirs.items())[:max_dirs]:
-        files.sort(key=lambda x: -x[1])
+    shown = list(dirs.items())
+    if code_first and len(shown) > max_dirs:
+        code = {d: sum(n.endswith(CODE_SUFFIXES) for n, _ in files) for d, files in shown}
+        best = sorted(code, key=lambda d: (bool(TESTISH.search(d + "/x")), -code[d]))[:max_dirs]
+        shown = [(d, files) for d, files in shown if d in best and (code[d] or len(files) < 40)]
+    for d, files in shown[:max_dirs]:
+        files.sort(key=lambda x: (code_first and not x[0].endswith(CODE_SUFFIXES), -x[1]))
         big = ", ".join(f"{n} ~{s // 4}t" for n, s in files[:6])
         out.append(f"{d}/ ({len(files)}): {big}" + (" …" if len(files) > 6 else ""))
-    if len(dirs) > max_dirs:
-        out.append(f"… {len(dirs) - max_dirs} more dirs")
+    if len(dirs) > len(shown[:max_dirs]):
+        out.append(f"… {len(dirs) - len(shown[:max_dirs])} more dirs")
     return "\n".join(out)
 
 

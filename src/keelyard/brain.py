@@ -32,13 +32,24 @@ def _cap(text: str, tokens: int) -> str:
 
 
 # --------------------------------------------------------------------------- brief
+def _rules_in_context(root: Path) -> bool:
+    """True when the agent's instruction file already carries keelyard's block: saying it twice only costs tokens."""
+    for name in ("CLAUDE.md", "AGENTS.md"):
+        try:
+            if "<!-- keelyard:start -->" in (root / name).read_text(encoding="utf-8", errors="replace"):
+                return True
+        except OSError:
+            pass
+    return False
+
+
 def brief(cfg: Config, session: str, budget_tokens: int | None = None, query: str = "", lean: bool = False) -> str:
     """Rules, open proof items, a project map digest and recent memory, in that priority, within budget."""
     from .codemap import project_map
     from .proof import Proof
 
     budget = int(budget_tokens if budget_tokens is not None else cfg.section("brain")["brief_tokens"])
-    parts: list[str] = [] if lean else [RULES]  # lean: the AGENTS.md block already carries the rules
+    parts: list[str] = [] if lean or _rules_in_context(cfg.root) else [RULES]
     from .workstate import WorkState
 
     try:
@@ -63,7 +74,7 @@ def brief(cfg: Config, session: str, budget_tokens: int | None = None, query: st
     if hits:
         parts.append(hits)
     try:
-        parts.append("Project map:\n" + project_map(cfg.root, max_dirs=12))
+        parts.append("Project map:\n" + project_map(cfg.root, max_dirs=8, code_first=True))
     except Exception:  # noqa: BLE001
         pass
     out, used = [], 0
@@ -142,7 +153,7 @@ def inline_files(cfg: Config, budget: int, query: str = "") -> str:
 
     If every file fits, all of them go in, smallest first. If not (a large repo), only the files the task names or
     whose text holds the task's identifiers go in, best match first: unrelated small files would cost tokens on
-    every request and save no read call. Without a task, smallest first as before.
+    every request and save no read call. Without a task (Claude Code at session start) a large repo gets none.
     """
     if budget <= 0:
         return ""
@@ -165,7 +176,9 @@ def inline_files(cfg: Config, budget: int, query: str = "") -> str:
         if total > budget:
             break
     terms = _query_terms(query)
-    if total > budget and terms:
+    if total > budget and not terms:
+        return ""
+    if total > budget:
         scored = []
         for size, rel in order:
             if size > budget * 4:

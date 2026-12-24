@@ -96,6 +96,18 @@ def _codex_output(out: dict | None) -> dict | None:
     return kept
 
 
+def _persisted(resp: dict, limit: int = 20_000_000) -> str | None:
+    """Long output: Claude Code cuts `stdout` and keeps the whole text in a file. Filter that, or lines vanish unseen."""
+    path = resp.get("persistedOutputPath")
+    if not isinstance(path, str):
+        return None
+    try:
+        p = Path(path)
+        return p.read_text(encoding="utf-8", errors="replace") if p.stat().st_size <= limit else None
+    except OSError:
+        return None
+
+
 def _filter_bash(cfg: config.Config, tin: dict, resp) -> dict | None:
     """Shrink a finished Bash result in place (Claude Code PostToolUse updatedToolOutput).
 
@@ -108,12 +120,18 @@ def _filter_bash(cfg: config.Config, tin: dict, resp) -> dict | None:
     from .saver import approx_tokens
 
     raw_out, raw_err = resp.get("stdout", ""), resp.get("stderr", "") or ""
+    full = _persisted(resp)
+    if resp.get("persistedOutputPath") and full is None:
+        return None  # stdout is only a cut-off head: Claude Code's own note says where the rest is, keep it
+    raw_out = full or raw_out
     raw = raw_out + ("\n" + raw_err if raw_err else "")
     if len(raw) < int(cfg.section("saver").get("filter_min_chars", 1200)):
         return None
     small = filter_output(tin.get("command", ""), raw)
     if len(small) > 0.8 * len(raw):
         return None
+    if full and len(small) > int(cfg.section("saver").get("max_output_chars", 6000)):
+        return None  # still long: Claude Code's 2 KB preview plus file path costs less
     h = hashlib.sha256(raw.encode()).hexdigest()[:12]
     raw_dir = cfg.state / "raw"
     raw_dir.mkdir(exist_ok=True)
@@ -131,9 +149,11 @@ def _baseline_tests(cfg: config.Config, sid: str) -> str:
     from .filters import filter_output
 
     try:
-        run = Proof(cfg, sid).run_tests("before")
+        run = Proof(cfg, sid).quick_tests("before")
     except Exception as e:  # noqa: BLE001
         return f"[keelyard: tests not run: {e}]"
+    if run is None:
+        return "[keelyard: the test suite is slow, so run the tests you need yourself after editing]"
     small = filter_output(run["cmd"], run["tail"])[-1500:].strip()
     return f"Tests before any edit (keelyard ran `{run['cmd']}`, exit {run['exit']}; no need to run them again):\n{small}"
 
@@ -143,7 +163,9 @@ def _auto_test(cfg: config.Config, sid: str, resp) -> dict | None:
     from .filters import filter_output
 
     try:
-        run = Proof(cfg, sid).run_tests("after")
+        run = Proof(cfg, sid).quick_tests("after")
+        if run is None:
+            return None
     except Exception as e:  # noqa: BLE001 - no test command: say so once, never break the edit
         note = f"[keelyard: tests not run: {e}]"
     else:
@@ -340,7 +362,7 @@ def handle(event: str, payload: dict, cfg: config.Config) -> dict | None:
             hint = None
             try:
                 pf = Proof(cfg, sid)
-                hint = pf.repeat_hint(pf.record_shell_run(cmd, resp["stdout"] + "\n" + (resp.get("stderr") or ""), code))
+                hint = pf.repeat_hint(pf.record_shell_run(cmd, (_persisted(resp) or resp["stdout"]) + "\n" + (resp.get("stderr") or ""), code))
             except Exception:  # noqa: BLE001 - proof capture must never break the agent
                 pass
             if hint:

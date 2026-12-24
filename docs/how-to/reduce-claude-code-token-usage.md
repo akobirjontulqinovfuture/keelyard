@@ -21,7 +21,8 @@ that keeps every failure and `file:line` but drops noise, and puts a file map in
 
 ## How much does it save?
 
-Honest answer: **for Claude Code, not measured yet.** What is measured:
+In our Claude Code runs, all input tokens together fell **11%** on a typical task and **24%** with linter and verbose
+test output, and rose **4%** on a tiny task with nothing to trim ([method and limits](../BENCHMARKS.md#claude-code-input-tokens-with-and-without-keelyard)). Also measured:
 
 - **Output filtering (any agent):** on the fixed log corpus shipped in the package, 8,887 → 4,253 approx tokens
   (−52%). Example: verbose failing `pytest` 1,811 → 658, `git clone` progress 2,101 → 220. Short logs stay the same.

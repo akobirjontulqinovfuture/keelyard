@@ -1,6 +1,6 @@
 ---
 name: keelyard
-description: Prove work before finishing, undo bad edits, keep context small. Use when changing code in this repo, when a test or edit went wrong and you need to go back, or before telling the user a task is done.
+description: Undo agent edits, prove a change with tests, search past sessions. Use when an edit went wrong or proof is missing.
 ---
 
 # keelyard

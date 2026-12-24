@@ -112,3 +112,25 @@ def test_doctor_flags_claude_hooks_from_an_older_keelyard(project, capsys):
     main(["doctor", "--json"])
     checks = json.loads(capsys.readouterr().out)["checks"]
     assert [c for c in checks if c["check"] == "claude hooks" and "PostToolUseFailure" in c["detail"]]
+
+
+def test_new_claude_md_keeps_the_projects_agents_md_in_force(project):
+    from keelyard.adapters.install import install, uninstall
+
+    (project / "AGENTS.md").write_text("# Rules\nUse tabs.\n")
+    for _ in range(2):  # and again on a rerun
+        install("claude", project)
+        assert (project / "CLAUDE.md").read_text().count("@AGENTS.md") == 1
+    uninstall("claude", project)
+    assert not (project / "CLAUDE.md").exists() and (project / "AGENTS.md").read_text() == "# Rules\nUse tabs.\n"
+    (project / "CLAUDE.md").write_text("mine\n")  # the user already chose what Claude Code reads
+    install("claude", project)
+    assert "@AGENTS.md" not in (project / "CLAUDE.md").read_text()
+
+
+def test_no_agents_md_import_when_it_only_holds_keelyards_block(project):
+    from keelyard.adapters.install import install
+
+    install("codex", project)
+    install("claude", project)
+    assert "@AGENTS.md" not in (project / "CLAUDE.md").read_text()
